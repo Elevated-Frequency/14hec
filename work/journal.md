@@ -4,7 +4,7 @@
 
 - RSRCH: 1
 - DSGN: 2
-- ARCH: 1
+- ARCH: 2
 - FEAT: 1
 - IMPRV: 2
 - MAINT: 2
@@ -14,6 +14,7 @@
 
 ## Log
 
+- 2026-07-12:10:37:12 — ARCH-001 — defined: canonical async resource state model for loading/empty/error
 - 2026-07-12:10:01:09 — DSGN-001 — done: all 14 detail views on the canonical detail family; 446 tests green; follow-ups RFCTR-001, MAINT-001, IMPRV-001 filed
 - 2026-07-12:10:01:09 — IMPRV-001 — defined: neutral badge role for uncolored chips
 - 2026-07-12:10:01:09 — MAINT-001 — defined: delete dead AstrologyShared detail helpers
