@@ -151,11 +151,7 @@ function SignRecord({ detail }: { detail: SignDetail }) {
             <Badge variant={detail.element} className="capitalize">
               {detail.element}
             </Badge>
-            {/* Modality (cardinal/fixed/mutable) has no Badge role in the
-                design system, so this chip is local token utilities. */}
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset bg-earth-800/50 text-earth-300 ring-earth-600/20 capitalize">
-              {detail.modality}
-            </span>
+            <Badge.Neutral className="capitalize">{detail.modality}</Badge.Neutral>
             {detail.power_colors.map((c) => (
               <PowerColorChip key={c.name} name={c.name} hex={c.hex} />
             ))}

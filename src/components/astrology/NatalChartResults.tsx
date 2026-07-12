@@ -30,12 +30,6 @@ const ROLE_DESCRIPTIONS: Record<NatalRole, string> = {
     'Physical body, outward expression, and first impressions. Rising-aligned plants support your physical vessel and how you interface with the world.',
 }
 
-// Modality (cardinal / fixed / mutable) has no Badge role in the design
-// system; this is a local neutral chip built from Tailwind tokens.
-const modalityChipClass =
-  'inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium ' +
-  'tracking-wide ring-1 ring-inset bg-earth-800/50 text-earth-300 ring-earth-600/20'
-
 export interface NatalChartResultsProps {
   /** The plant map's lifecycle, owned by the input form's submission. */
   resource: Resource<PersonalizedResult[]>
@@ -92,7 +86,7 @@ function PlantMap({ results }: { results: PersonalizedResult[] }) {
           actions={
             <div className="flex gap-2">
               <Badge variant={result.sign.element}>{result.sign.element}</Badge>
-              <span className={modalityChipClass}>{result.sign.modality}</span>
+              <Badge.Neutral>{result.sign.modality}</Badge.Neutral>
             </div>
           }
         >

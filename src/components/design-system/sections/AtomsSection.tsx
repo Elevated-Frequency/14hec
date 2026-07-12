@@ -244,6 +244,41 @@ export default function AtomsSection() {
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Neutral — labels without a colored role
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              For chips whose meaning is "label", not a semantic role:
+              zodiac modality, seasonal themes. Pick neutral only after
+              confirming no role above fits — it is the earned fallback,
+              not the easy default. <code>muted</code> is its receded
+              companion for the de-emphasized tail of an ordinal scale
+              (an HMBS <em>tertiary</em> next to a neutral{' '}
+              <em>secondary</em>).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge.Neutral>cardinal</Badge.Neutral>
+              <Badge.Neutral>renewal</Badge.Neutral>
+              <Badge.Muted>tertiary</Badge.Muted>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Absorption — preparation absorption speed
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              An ordinal scale (<code>absorption-fast</code>). The data
+              values are free text ("Very Fast (lungs)"), so call sites
+              bucket into fast / moderate / slow before picking the
+              variant.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="absorption-fast">Fast (sublingual)</Badge>
+              <Badge variant="absorption-moderate">Moderate</Badge>
+              <Badge variant="absorption-slow">Slow (digestive)</Badge>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
               Correspondence — tradition behind a plant/food pairing
             </div>
             <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">

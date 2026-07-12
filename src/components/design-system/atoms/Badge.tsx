@@ -19,6 +19,15 @@ import type { ReactNode } from 'react'
  *   Prefixed (`correspondence-tcm`) and keyed by the underscore data
  *   values; note `correspondence-clinical` (blue) is a different role
  *   than evidence `clinical` (green).
+ * - Neutral — a chip whose meaning is "label", not a colored semantic
+ *   role: zodiac modality, seasonal themes. `muted` is its receded
+ *   companion for the de-emphasized tail of an ordinal scale (e.g. an
+ *   HMBS tertiary strength next to a neutral secondary). Reach for
+ *   neutral only after confirming no semantic role fits.
+ * - Absorption — how fast a preparation method absorbs. Prefixed
+ *   (`absorption-fast`); the data values are free text ("Very Fast
+ *   (lungs)"), so call sites bucket into fast / moderate / slow before
+ *   picking the variant.
  */
 export type BadgeVariant =
   | 'conventional'
@@ -53,6 +62,11 @@ export type BadgeVariant =
   | 'correspondence-tcm'
   | 'correspondence-ayurvedic'
   | 'correspondence-clinical'
+  | 'neutral'
+  | 'muted'
+  | 'absorption-fast'
+  | 'absorption-moderate'
+  | 'absorption-slow'
 
 export interface BadgeProps {
   variant?: BadgeVariant
@@ -106,6 +120,13 @@ const variantClass: Record<BadgeVariant, string> = {
   'correspondence-tcm': 'bg-red-500/10 text-red-300 ring-red-500/20',
   'correspondence-ayurvedic': 'bg-orange-500/10 text-orange-300 ring-orange-500/20',
   'correspondence-clinical': 'bg-blue-500/10 text-blue-300 ring-blue-500/20',
+  // Neutral
+  neutral: 'bg-earth-800/50 text-earth-300 ring-earth-600/20',
+  muted: 'bg-earth-800/30 text-earth-500 ring-earth-700/20',
+  // Absorption
+  'absorption-fast': 'bg-green-500/10 text-green-300 ring-green-500/20',
+  'absorption-moderate': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
+  'absorption-slow': 'bg-earth-700/20 text-earth-400 ring-earth-600/20',
 }
 
 /**
@@ -178,6 +199,12 @@ SeverityModerate.displayName = 'Badge.SeverityModerate'
 const SeverityLow = (props: VariantBadgeProps) => <Badge {...props} variant="severity-low" />
 SeverityLow.displayName = 'Badge.SeverityLow'
 
+const Neutral = (props: VariantBadgeProps) => <Badge {...props} variant="neutral" />
+Neutral.displayName = 'Badge.Neutral'
+
+const Muted = (props: VariantBadgeProps) => <Badge {...props} variant="muted" />
+Muted.displayName = 'Badge.Muted'
+
 export default Object.assign(Badge, {
   Conventional,
   Entheogenic,
@@ -197,4 +224,6 @@ export default Object.assign(Badge, {
   SeverityHigh,
   SeverityModerate,
   SeverityLow,
+  Neutral,
+  Muted,
 })

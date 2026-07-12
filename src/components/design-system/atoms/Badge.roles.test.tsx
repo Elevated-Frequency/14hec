@@ -28,6 +28,46 @@ describe('Badge — relevance role (body-system ailments)', () => {
   })
 })
 
+describe('Badge — neutral role (labels, not colored semantics)', () => {
+  it('renders neutral as an earth-toned label chip', () => {
+    render(<Badge.Neutral>cardinal</Badge.Neutral>)
+    const chip = screen.getByText('cardinal')
+    expect(chip.className).toContain('bg-earth-800/50')
+    expect(chip.className).toContain('text-earth-300')
+  })
+
+  it('renders muted dimmer than neutral, for the receded tail of an ordinal scale', () => {
+    render(
+      <>
+        <Badge.Neutral>secondary</Badge.Neutral>
+        <Badge.Muted>tertiary</Badge.Muted>
+      </>,
+    )
+    expect(screen.getByText('tertiary').className).toContain('text-earth-500')
+    expect(screen.getByText('secondary').className).toContain('text-earth-300')
+  })
+
+  it('accepts extra classes so call sites can keep capitalize or padding tweaks', () => {
+    render(<Badge.Neutral className="capitalize">mutable</Badge.Neutral>)
+    expect(screen.getByText('mutable').className).toContain('capitalize')
+  })
+})
+
+describe('Badge — absorption role (preparation absorption speed)', () => {
+  it('renders the fast/moderate/slow ordinal scale', () => {
+    render(
+      <>
+        <Badge variant="absorption-fast">Fast (sublingual)</Badge>
+        <Badge variant="absorption-moderate">Moderate</Badge>
+        <Badge variant="absorption-slow">Slow (digestive)</Badge>
+      </>,
+    )
+    expect(screen.getByText('Fast (sublingual)').className).toContain('green-500')
+    expect(screen.getByText('Moderate').className).toContain('amber-500')
+    expect(screen.getByText('Slow (digestive)').className).toContain('earth-700')
+  })
+})
+
 describe('Badge — correspondence role (plant/food correspondences)', () => {
   it('keeps correspondence clinical (blue) distinct from evidence clinical (green)', () => {
     render(

@@ -102,9 +102,7 @@ export default function SeasonalDetail() {
               {seasonElementVariant ? (
                 <Badge variant={seasonElementVariant}>{season.element}</Badge>
               ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset bg-earth-800/50 text-earth-300 ring-earth-600/20">
-                  {season.element}
-                </span>
+                <Badge.Neutral>{season.element}</Badge.Neutral>
               )}
               <span className="text-xs text-earth-500">{season.months}</span>
             </div>
@@ -122,12 +120,7 @@ export default function SeasonalDetail() {
                       {sign?.symbol} {signName}
                     </Badge>
                   ) : (
-                    <span
-                      key={signName}
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset bg-earth-800/50 text-earth-300 ring-earth-600/20"
-                    >
-                      {signName}
-                    </span>
+                    <Badge.Neutral key={signName}>{signName}</Badge.Neutral>
                   )
                 })}
               </span>
@@ -144,9 +137,7 @@ export default function SeasonalDetail() {
         >
           {season.themes.map((theme) => (
             <li key={theme}>
-              <span className="inline-flex items-center px-3 py-1 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset bg-earth-800/40 text-earth-300 ring-earth-600/20">
-                {theme}
-              </span>
+              <Badge.Neutral className="px-3 py-1">{theme}</Badge.Neutral>
             </li>
           ))}
         </ul>

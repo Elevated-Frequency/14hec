@@ -24,21 +24,16 @@ const RITUAL_MARKER_CLASS: Record<HMBSDomain['key'], string> = {
   spirit: 'bg-purple-400/50',
 }
 
+// Primary carries the domain's color; the rest of the ordinal scale
+// recedes — secondary neutral, tertiary muted.
 function StrengthBadge({ strength, domainKey }: { strength: string; domainKey: HMBSDomain['key'] }) {
   if (strength === 'primary') {
     return <Badge variant={domainKey}>{strength}</Badge>
   }
-  const tone =
-    strength === 'secondary'
-      ? 'bg-earth-700/30 text-earth-300 ring-earth-600/20'
-      : 'bg-earth-800/30 text-earth-500 ring-earth-700/20'
-  return (
-    <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset ${tone}`}
-    >
-      {strength}
-    </span>
-  )
+  if (strength === 'secondary') {
+    return <Badge.Neutral>{strength}</Badge.Neutral>
+  }
+  return <Badge.Muted>{strength}</Badge.Muted>
 }
 
 export default function HMBSDomainDetail() {

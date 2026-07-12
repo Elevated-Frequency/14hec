@@ -11,23 +11,7 @@ import Notice from '@/components/design-system/components/Notice'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
-
-// Absorption speed has no semantically honest Badge variant (it is
-// neither evidence nor severity nor an element), so this stays a local
-// span styled with token utilities: fast absorption reads green,
-// moderate amber, slow/unknown neutral.
-function absorptionBadgeClass(speed: string) {
-  if (speed.includes('Fast')) return 'bg-green-500/10 text-green-300 ring-green-500/20'
-  if (speed.includes('Moderate')) return 'bg-amber-500/10 text-amber-300 ring-amber-500/20'
-  return 'bg-earth-700/20 text-earth-400 ring-earth-600/20'
-}
-
-function AbsorptionBadge({ speed }: { speed: string }) {
-  const cls =
-    'inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset ' +
-    absorptionBadgeClass(speed)
-  return <span className={cls}>{speed}</span>
-}
+import AbsorptionBadge from './AbsorptionBadge'
 
 export default function PreparationDetail() {
   const { id } = useParams<{ id: string }>()

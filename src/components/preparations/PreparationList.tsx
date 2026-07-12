@@ -6,24 +6,7 @@ import RecordTable, {
   type TableColumn,
 } from '@/components/design-system/components/RecordTable'
 import TableLayout from '@/components/design-system/layouts/TableLayout'
-
-function absorptionBadgeClass(speed: string | null | undefined) {
-  if (!speed) return 'bg-earth-700/20 text-earth-400 ring-earth-600/20'
-  if (speed.includes('Very Fast'))
-    return 'bg-green-500/10 text-green-300 ring-green-500/20'
-  if (speed.includes('Fast'))
-    return 'bg-green-500/8 text-green-400 ring-green-500/15'
-  if (speed.includes('Moderate'))
-    return 'bg-amber-500/10 text-amber-300 ring-amber-500/20'
-  return 'bg-earth-700/20 text-earth-400 ring-earth-600/20'
-}
-
-function AbsorptionBadge({ speed }: { speed: string }) {
-  const cls =
-    'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium tracking-wide ring-1 ring-inset ' +
-    absorptionBadgeClass(speed)
-  return <span className={cls}>{speed}</span>
-}
+import AbsorptionBadge from './AbsorptionBadge'
 
 const COLUMNS: TableColumn<Preparation>[] = [
   {

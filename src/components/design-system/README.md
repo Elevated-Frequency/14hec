@@ -340,10 +340,16 @@ Chips and badges are categorized by *semantic role*, not just color:
 - *Domain* (heart / mind / body / spirit)
 - *Evidence level* (clinical / traditional / ethnobotanical / anecdotal)
 - *Severity* (mild / moderate / severe — for contraindications)
+- *Absorption* (fast / moderate / slow — preparation absorption speed)
+- *Neutral* (a label with no colored role — zodiac modality, seasonal
+  themes; `muted` is its receded companion for the de-emphasized tail of
+  an ordinal scale)
 
 Each role has a defined color mapping rooted in the color tokens. New
 badges declare which role they belong to; ad-hoc one-offs do not enter the
-system.
+system. Neutral is the earned fallback after confirming no role fits —
+IMPRV-001 promoted it once four surfaces had independently hand-rolled
+the same earth-toned span.
 
 **8. Tabs / pills.**
 A canonical `<Tabs>` (and/or `<Pills>`) covers all tabbed and pill-toggle
