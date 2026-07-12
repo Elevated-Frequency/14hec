@@ -9,6 +9,9 @@ import type { ReactNode } from 'react'
  * - Element — fire / water / air / earth.
  * - Domain — heart / mind / body / spirit (HMBS).
  * - Evidence — clinical / traditional / ethnobotanical / anecdotal.
+ * - Severity — high / moderate / low (contraindications). Keys are
+ *   prefixed (`severity-high`) so dynamic call sites read
+ *   `<Badge variant={`severity-${ci.severity}`}>`.
  */
 export type BadgeVariant =
   | 'conventional'
@@ -26,6 +29,9 @@ export type BadgeVariant =
   | 'traditional'
   | 'ethnobotanical'
   | 'anecdotal'
+  | 'severity-high'
+  | 'severity-moderate'
+  | 'severity-low'
 
 export interface BadgeProps {
   variant?: BadgeVariant
@@ -58,6 +64,10 @@ const variantClass: Record<BadgeVariant, string> = {
   traditional: 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
   ethnobotanical: 'bg-purple-500/10 text-purple-300 ring-purple-500/20',
   anecdotal: 'bg-earth-700/30 text-earth-400 ring-earth-600/20',
+  // Severity
+  'severity-high': 'bg-red-500/10 text-red-300 ring-red-500/20',
+  'severity-moderate': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
+  'severity-low': 'bg-yellow-500/10 text-yellow-300 ring-yellow-500/20',
 }
 
 /**
@@ -121,6 +131,15 @@ Ethnobotanical.displayName = 'Badge.Ethnobotanical'
 const Anecdotal = (props: VariantBadgeProps) => <Badge {...props} variant="anecdotal" />
 Anecdotal.displayName = 'Badge.Anecdotal'
 
+const SeverityHigh = (props: VariantBadgeProps) => <Badge {...props} variant="severity-high" />
+SeverityHigh.displayName = 'Badge.SeverityHigh'
+
+const SeverityModerate = (props: VariantBadgeProps) => <Badge {...props} variant="severity-moderate" />
+SeverityModerate.displayName = 'Badge.SeverityModerate'
+
+const SeverityLow = (props: VariantBadgeProps) => <Badge {...props} variant="severity-low" />
+SeverityLow.displayName = 'Badge.SeverityLow'
+
 export default Object.assign(Badge, {
   Conventional,
   Entheogenic,
@@ -137,4 +156,7 @@ export default Object.assign(Badge, {
   Traditional,
   Ethnobotanical,
   Anecdotal,
+  SeverityHigh,
+  SeverityModerate,
+  SeverityLow,
 })
