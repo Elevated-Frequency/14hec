@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { WellnessGoalDetail as WellnessGoalDetailType } from '@/types'
@@ -9,6 +8,8 @@ import Type from '@/components/design-system/atoms/Type'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -17,29 +18,36 @@ export default function WellnessDetail() {
   const { id } = useParams()
   const { search } = useLocation()
   usePageMeta({ back: `/wellness${search}` })
-  const [goal, setGoal] = useState<WellnessGoalDetailType | null | undefined>(undefined)
+  const { resource, retry } = useResource(() => api.getWellnessGoalById(Number(id)), [id])
 
-  useEffect(() => {
-    api.getWellnessGoalById(Number(id)).then(setGoal)
-  }, [id])
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={<Skeleton.Detail />}
+      missing={
+        <EmptyState
+          headline="Wellness goal not found"
+          action={
+            <Button.Ghost route={`/wellness${search}`}>
+              {'←'} Back to Wellness Goals
+            </Button.Ghost>
+          }
+        />
+      }
+      onRetry={retry}
+    >
+      {(goal) => <WellnessGoalRecord goal={goal} search={search} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (goal === undefined) {
-    return <Skeleton.Detail />
-  }
-
-  if (goal === null) {
-    return (
-      <EmptyState
-        headline="Wellness goal not found"
-        action={
-          <Button.Ghost route={`/wellness${search}`}>
-            {'←'} Back to Wellness Goals
-          </Button.Ghost>
-        }
-      />
-    )
-  }
-
+function WellnessGoalRecord({
+  goal,
+  search,
+}: {
+  goal: WellnessGoalDetailType
+  search: string
+}) {
   return (
     <div className="max-w-4xl animate-fade-in">
       <Button.Ghost

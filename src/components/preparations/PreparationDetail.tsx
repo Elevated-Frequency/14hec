@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Preparation } from '@/types'
@@ -9,6 +8,8 @@ import DetailFact, { DetailFactList } from '@/components/design-system/component
 import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import Notice from '@/components/design-system/components/Notice'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
 
 // Absorption speed has no semantically honest Badge variant (it is
@@ -32,30 +33,36 @@ export default function PreparationDetail() {
   const { id } = useParams<{ id: string }>()
   const { search } = useLocation()
   usePageMeta({ back: `/preparations${search}` })
-  const [prep, setPrep] = useState<Preparation | null | undefined>(undefined)
+  const { resource, retry } = useResource(() => api.getPreparationById(Number(id)), [id])
 
-  useEffect(() => {
-    if (id === undefined) return
-    api.getPreparationById(Number(id)).then(setPrep)
-  }, [id])
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={<Skeleton.Detail />}
+      missing={
+        <EmptyState
+          headline="Preparation not found"
+          action={
+            <Button.Ghost route={`/preparations${search}`}>
+              {'←'} All preparations
+            </Button.Ghost>
+          }
+        />
+      }
+      onRetry={retry}
+    >
+      {(prep) => <PreparationRecord prep={prep} search={search} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (prep === undefined) {
-    return <Skeleton.Detail />
-  }
-
-  if (prep === null) {
-    return (
-      <EmptyState
-        headline="Preparation not found"
-        action={
-          <Button.Ghost route={`/preparations${search}`}>
-            {'←'} All preparations
-          </Button.Ghost>
-        }
-      />
-    )
-  }
-
+function PreparationRecord({
+  prep,
+  search,
+}: {
+  prep: Preparation
+  search: string
+}) {
   return (
     <article className="max-w-4xl animate-fade-in">
       <Button.Ghost

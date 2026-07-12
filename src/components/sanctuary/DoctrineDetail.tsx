@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { PlantTeachingWithPlant } from '@/types'
@@ -7,6 +6,8 @@ import Skeleton from '@/components/design-system/atoms/Skeleton'
 import Type from '@/components/design-system/atoms/Type'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import Notice from '@/components/design-system/components/Notice'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 
 export type TeachingDomain = 'energetic' | 'mental' | 'physical' | 'spiritual'
 
@@ -79,11 +80,38 @@ function getTeachingText(
 
 export default function DoctrineDetail() {
   const { plantId } = useParams<{ plantId: string }>()
+  const { resource, retry } = useResource(
+    () =>
+      api
+        .getAllTeachings()
+        .then((all) => all.find((x) => String(x.plant_id) === plantId) ?? null),
+    [plantId],
+  )
+
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="p-8 lg:pl-2">
+          <Skeleton className="h-12 w-72 mb-4" />
+          <Skeleton className="h-24 w-full rounded-2xl mb-4" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
+      }
+      missing={
+        <EmptyState icon="✦" headline="Teaching not found">
+          Select a plant teaching from the list.
+        </EmptyState>
+      }
+      onRetry={retry}
+    >
+      {(teaching) => <TeachingRecord teaching={teaching} />}
+    </ResourceBoundary>
+  )
+}
+
+function TeachingRecord({ teaching }: { teaching: PlantTeachingWithPlant }) {
   const [searchParams, setSearchParams] = useSearchParams()
-  // undefined = still loading, null = fetched but no teaching for this plant.
-  const [teaching, setTeaching] = useState<
-    PlantTeachingWithPlant | null | undefined
-  >(undefined)
 
   const domainParam = searchParams.get('domain')
   const activeDomain: TeachingDomain = isDomain(domainParam)
@@ -98,37 +126,6 @@ export default function DoctrineDetail() {
         return next
       },
       { replace: true },
-    )
-  }
-
-  useEffect(() => {
-    if (plantId === undefined) return
-    let cancelled = false
-    api.getAllTeachings().then((all) => {
-      if (cancelled) return
-      const t = all.find((x) => String(x.plant_id) === plantId) ?? null
-      setTeaching(t)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [plantId])
-
-  if (teaching === undefined) {
-    return (
-      <div role="status" aria-label="Loading" className="p-8 lg:pl-2">
-        <Skeleton className="h-12 w-72 mb-4" />
-        <Skeleton className="h-24 w-full rounded-2xl mb-4" />
-        <Skeleton className="h-48 w-full rounded-2xl" />
-      </div>
-    )
-  }
-
-  if (teaching === null) {
-    return (
-      <EmptyState icon="✦" headline="Teaching not found">
-        Select a plant teaching from the list.
-      </EmptyState>
     )
   }
 

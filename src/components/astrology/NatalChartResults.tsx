@@ -6,6 +6,8 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailFact, { DetailFactList } from '@/components/design-system/components/DetailFact'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import type { Resource } from '@/components/design-system/utils/resource'
 
 export type NatalRole = 'Sun' | 'Moon' | 'Rising'
 
@@ -35,42 +37,42 @@ const modalityChipClass =
   'tracking-wide ring-1 ring-inset bg-earth-800/50 text-earth-300 ring-earth-600/20'
 
 export interface NatalChartResultsProps {
-  results: PersonalizedResult[]
-  /** True once the visitor has generated a plant map at least once. */
-  hasSearched: boolean
-  /** True while the plant map is being generated. */
-  pending: boolean
+  /** The plant map's lifecycle, owned by the input form's submission. */
+  resource: Resource<PersonalizedResult[]>
+  /** Re-runs the last plant-map generation after a failure. */
+  onRetry: () => void
 }
 
 /**
  * The results half of the Astro-Botanical Chart view: one celestial
  * section per placement (Sun / Moon / Rising) plus a chart synthesis,
- * with idle, loading, and empty states.
+ * with idle, loading, empty, and error states.
  */
-export default function NatalChartResults({
-  results,
-  hasSearched,
-  pending,
-}: NatalChartResultsProps) {
-  if (pending) {
-    return (
-      <div role="status" aria-label="Loading" className="space-y-5">
-        <Skeleton className="h-48 w-full rounded-2xl" />
-        <Skeleton className="h-48 w-full rounded-2xl" />
-        <Skeleton className="h-32 w-full rounded-2xl" />
-      </div>
-    )
-  }
+export default function NatalChartResults({ resource, onRetry }: NatalChartResultsProps) {
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="space-y-5">
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
+        </div>
+      }
+      idle={
+        <EmptyState
+          icon="✦"
+          headline="Choose your placements and generate a personalized plant map."
+        />
+      }
+      onRetry={onRetry}
+    >
+      {(results) => <PlantMap results={results} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (!hasSearched) {
-    return (
-      <EmptyState
-        icon="✦"
-        headline="Choose your placements and generate a personalized plant map."
-      />
-    )
-  }
-
+function PlantMap({ results }: { results: PersonalizedResult[] }) {
   if (results.length === 0) {
     return (
       <EmptyState

@@ -12,6 +12,7 @@ import {
   type NatalSelections,
 } from './natal-engine'
 import { computePlacements } from './natal-chart-calc'
+import { useSubmission } from '@/components/design-system/hooks/useSubmission'
 import NatalChartResults, {
   type NatalRole,
   type PersonalizedResult,
@@ -24,6 +25,26 @@ const ROLE_CONFIG: Record<NatalRole, { color: string; icon: string; label: strin
 }
 
 const EMPTY_DATASET: NatalDataset = { signsWithPlants: new Set() }
+
+async function generatePlantMap(
+  placements: NatalSelections,
+): Promise<PersonalizedResult[]> {
+  const roles: { signId: number | null; role: NatalRole }[] = [
+    { signId: placements.sun, role: 'Sun' },
+    { signId: placements.moon, role: 'Moon' },
+    { signId: placements.rising, role: 'Rising' },
+  ]
+
+  const results: PersonalizedResult[] = []
+  for (const { signId, role } of roles) {
+    if (signId === null) continue
+    const detail = await api.getZodiacSignById(signId)
+    if (detail) {
+      results.push({ sign: detail, role, plants: detail.plants ?? [] })
+    }
+  }
+  return results
+}
 
 type InputMode = 'birth-data' | 'manual'
 
@@ -41,9 +62,7 @@ export default function NatalInput() {
   const [signs, setSigns] = useState<ZodiacSign[]>([])
   const [dataset, setDataset] = useState<NatalDataset>(EMPTY_DATASET)
   const [selections, setSelections] = useState<NatalSelections>(EMPTY_SELECTIONS)
-  const [results, setResults] = useState<PersonalizedResult[]>([])
-  const [hasSearched, setHasSearched] = useState(false)
-  const [pending, setPending] = useState(false)
+  const plantMap = useSubmission(generatePlantMap)
 
   const [mode, setMode] = useState<InputMode>('birth-data')
   const [birthDate, setBirthDate] = useState('')
@@ -109,7 +128,7 @@ export default function NatalInput() {
     return computePlacements(date, lat, lng)
   }
 
-  const generateMap = async () => {
+  const generateMap = () => {
     let placements = selections
 
     if (mode === 'birth-data') {
@@ -119,38 +138,12 @@ export default function NatalInput() {
       setSelections(computed)
     }
 
-    const roles: { signId: number | null; role: NatalRole }[] = [
-      { signId: placements.sun, role: 'Sun' },
-      { signId: placements.moon, role: 'Moon' },
-      { signId: placements.rising, role: 'Rising' },
-    ]
-
-    setPending(true)
-    try {
-      const newResults: PersonalizedResult[] = []
-      for (const { signId, role } of roles) {
-        if (signId === null) continue
-        const detail = await api.getZodiacSignById(signId)
-        if (detail) {
-          newResults.push({
-            sign: detail,
-            role,
-            plants: detail.plants ?? [],
-          })
-        }
-      }
-
-      setResults(newResults)
-      setHasSearched(true)
-    } finally {
-      setPending(false)
-    }
+    void plantMap.submit(placements)
   }
 
   const clearAll = () => {
     setSelections(EMPTY_SELECTIONS)
-    setResults([])
-    setHasSearched(false)
+    plantMap.reset()
     setCalcError(null)
   }
 
@@ -322,11 +315,7 @@ export default function NatalInput() {
       {/* Results panel */}
       <section className="min-w-0 flex-1 overflow-y-auto">
         <div className="p-4 md:p-6">
-          <NatalChartResults
-            results={results}
-            hasSearched={hasSearched}
-            pending={pending}
-          />
+          <NatalChartResults resource={plantMap.resource} onRetry={plantMap.retry} />
         </div>
       </section>
     </div>

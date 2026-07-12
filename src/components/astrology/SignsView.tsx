@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMatch, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Plant, ZodiacSign } from '@/types'
@@ -10,6 +10,8 @@ import DetailFact, {
   DetailFactList,
 } from '@/components/design-system/components/DetailFact'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
@@ -103,50 +105,36 @@ type SignDetail = ZodiacSign & { plants?: Plant[] }
 
 export function SignDetailView() {
   const { slug: signSlug } = useParams<{ slug: string }>()
-  const [signs, setSigns] = useState<ZodiacSign[]>([])
-  const [detail, setDetail] = useState<SignDetail | null>(null)
+  const { resource, retry } = useResource(async () => {
+    const signs = await api.getZodiacSigns()
+    const target = signs.find((s) => slug(s.name) === signSlug?.toLowerCase())
+    if (target === undefined) return null
+    return api.getZodiacSignById(target.id)
+  }, [signSlug])
 
-  useEffect(() => {
-    api.getZodiacSigns().then(setSigns)
-  }, [])
-
-  const target = useMemo(
-    () => signs.find((s) => slug(s.name) === signSlug?.toLowerCase()),
-    [signs, signSlug],
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
+          <Skeleton className="h-12 w-56 mb-5" />
+          <Skeleton className="h-28 w-full rounded-xl mb-5" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+      }
+      missing={
+        <EmptyState icon="☉" headline={<>Sign &ldquo;{signSlug}&rdquo; not found</>}>
+          Choose a zodiac sign from the list.
+        </EmptyState>
+      }
+      onRetry={retry}
+    >
+      {(detail) => <SignRecord detail={detail} />}
+    </ResourceBoundary>
   )
+}
 
-  useEffect(() => {
-    if (target === undefined) {
-      setDetail(null)
-      return
-    }
-    let cancelled = false
-    api.getZodiacSignById(target.id).then((d) => {
-      if (!cancelled) setDetail(d)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [target])
-
-  if (signSlug && signs.length > 0 && target === undefined) {
-    return (
-      <EmptyState icon="☉" headline={<>Sign &ldquo;{signSlug}&rdquo; not found</>}>
-        Choose a zodiac sign from the list.
-      </EmptyState>
-    )
-  }
-
-  if (!detail) {
-    return (
-      <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
-        <Skeleton className="h-12 w-56 mb-5" />
-        <Skeleton className="h-28 w-full rounded-xl mb-5" />
-        <Skeleton className="h-40 w-full rounded-xl" />
-      </div>
-    )
-  }
-
+function SignRecord({ detail }: { detail: SignDetail }) {
   const SignIcon = ZodiacSymbol[detail.name as keyof typeof ZodiacSymbol]
 
   return (

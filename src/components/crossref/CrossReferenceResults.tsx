@@ -5,6 +5,8 @@ import Skeleton from '@/components/design-system/atoms/Skeleton'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import type { Resource } from '@/components/design-system/utils/resource'
 
 /**
  * Group flat cross-reference rows by plant id — one entry per plant,
@@ -22,50 +24,58 @@ export function groupByPlant<T extends { id: number }>(rows: T[]): [string, T[]]
   )
 }
 
+/** What one cross-reference search returns: plants to use and plants to avoid. */
+export interface CrossRefResultSet {
+  recommended: CrossRefResult[]
+  avoid: ContraindicationResult[]
+}
+
 export interface CrossReferenceResultsProps {
-  results: CrossRefResult[]
-  avoidResults: ContraindicationResult[]
-  /** True once the visitor has run a search at least once. */
-  hasSearched: boolean
-  /** True while a search is in flight. */
-  pending: boolean
+  /** The search's lifecycle, owned by the filter form's submission. */
+  resource: Resource<CrossRefResultSet>
+  /** Re-runs the last search after a failure. */
+  onRetry: () => void
 }
 
 /**
  * The results half of the Cross-Reference engine: recommended plants and
- * plants to avoid, grouped by plant, with idle, loading, and empty states.
+ * plants to avoid, grouped by plant, with idle, loading, empty, and
+ * error states.
  */
 export default function CrossReferenceResults({
-  results,
-  avoidResults,
-  hasSearched,
-  pending,
+  resource,
+  onRetry,
 }: CrossReferenceResultsProps) {
-  if (pending) {
-    return (
-      <div role="status" aria-label="Loading" className="max-w-4xl space-y-5">
-        <Skeleton className="h-48 w-full rounded-2xl" />
-        <Skeleton className="h-48 w-full rounded-2xl" />
-        <Skeleton className="h-32 w-full rounded-2xl" />
-      </div>
-    )
-  }
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="max-w-4xl space-y-5">
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
+        </div>
+      }
+      idle={
+        <EmptyState
+          icon="⧖"
+          headline="Select at least one filter and click Search"
+          className="lg:h-full lg:flex lg:flex-col lg:justify-center lg:py-0"
+        >
+          Try: &ldquo;Anxiety&rdquo; + &ldquo;Pisces&rdquo; to find aligned plant
+          remedies
+        </EmptyState>
+      }
+      onRetry={onRetry}
+    >
+      {(resultSet) => <MatchedPlants resultSet={resultSet} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (!hasSearched) {
-    return (
-      <EmptyState
-        icon="⧖"
-        headline="Select at least one filter and click Search"
-        className="lg:h-full lg:flex lg:flex-col lg:justify-center lg:py-0"
-      >
-        Try: &ldquo;Anxiety&rdquo; + &ldquo;Pisces&rdquo; to find aligned plant
-        remedies
-      </EmptyState>
-    )
-  }
-
-  const grouped = groupByPlant(results)
-  const avoidGrouped = groupByPlant(avoidResults)
+function MatchedPlants({ resultSet }: { resultSet: CrossRefResultSet }) {
+  const grouped = groupByPlant(resultSet.recommended)
+  const avoidGrouped = groupByPlant(resultSet.avoid)
 
   return (
     <div className="animate-fade-in-up max-w-4xl space-y-6">

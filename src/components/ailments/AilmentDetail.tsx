@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Ailment, AilmentDetail as AilmentDetailType } from '@/types'
@@ -9,6 +8,8 @@ import Type from '@/components/design-system/atoms/Type'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -29,29 +30,36 @@ export default function AilmentDetail() {
   const { id } = useParams()
   const { search } = useLocation()
   usePageMeta({ back: `/ailments${search}` })
-  const [ailment, setAilment] = useState<AilmentDetailType | null | undefined>(undefined)
+  const { resource, retry } = useResource(() => api.getAilmentById(Number(id)), [id])
 
-  useEffect(() => {
-    api.getAilmentById(Number(id)).then(setAilment)
-  }, [id])
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={<Skeleton.Detail />}
+      missing={
+        <EmptyState
+          headline="Ailment not found"
+          action={
+            <Button.Ghost route={`/ailments${search}`}>
+              {'←'} Back to Ailments
+            </Button.Ghost>
+          }
+        />
+      }
+      onRetry={retry}
+    >
+      {(ailment) => <AilmentRecord ailment={ailment} search={search} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (ailment === undefined) {
-    return <Skeleton.Detail />
-  }
-
-  if (ailment === null) {
-    return (
-      <EmptyState
-        headline="Ailment not found"
-        action={
-          <Button.Ghost route={`/ailments${search}`}>
-            {'←'} Back to Ailments
-          </Button.Ghost>
-        }
-      />
-    )
-  }
-
+function AilmentRecord({
+  ailment,
+  search,
+}: {
+  ailment: AilmentDetailType
+  search: string
+}) {
   return (
     <div className="max-w-4xl animate-fade-in">
       <Button.Ghost

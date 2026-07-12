@@ -1,13 +1,15 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
-import type { PlanetData, Plant } from '../../types'
+import type { Plant } from '../../types'
 import Button from '@/components/design-system/atoms/Button'
 import Skeleton from '@/components/design-system/atoms/Skeleton'
 import Type from '@/components/design-system/atoms/Type'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import {
   heroGradients,
@@ -49,8 +51,14 @@ export default function PlanetaryTimingDetail() {
     ? planetSlug.charAt(0).toUpperCase() + planetSlug.slice(1).toLowerCase()
     : ''
 
-  // undefined while the aligned plants are loading.
-  const [plants, setPlants] = useState<Plant[] | undefined>(undefined)
+  const { resource: alignedPlants, retry } = useResource(async () => {
+    if (!planetName) return []
+    const allPlanets = await api.getPlanets()
+    const planet = allPlanets.find((p) => p.name === planetName)
+    if (!planet) return []
+    const detail = await api.getPlanetById(planet.id)
+    return detail?.plants ?? []
+  }, [planetName])
   const { geo } = useGeolocation()
 
   const coords = geo.status === 'resolved'
@@ -66,20 +74,6 @@ export default function PlanetaryTimingDetail() {
     if (!timing) return []
     return timing.hours.filter(h => h.planet === planetName)
   }, [timing, planetName])
-
-  useEffect(() => {
-    if (!planetName) return
-    setPlants(undefined)
-    api.getPlanets().then(async (allPlanets: PlanetData[]) => {
-      const planet = allPlanets.find(p => p.name === planetName)
-      if (planet) {
-        const detail = await api.getPlanetById(planet.id)
-        setPlants(detail?.plants || [])
-      } else {
-        setPlants([])
-      }
-    })
-  }, [planetName])
 
   if (!planetName || !planetSymbols[planetName]) {
     return (
@@ -136,43 +130,49 @@ export default function PlanetaryTimingDetail() {
           </DetailSection>
         )}
 
-        {plants === undefined ? (
-          <div
-            role="status"
-            aria-label="Loading plants"
-            className="grid grid-cols-1 md:grid-cols-2 gap-3"
-          >
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-            <Skeleton className="h-16 rounded-xl" />
-          </div>
-        ) : (
-          <DetailSection
-            title="Plants"
-            icon={'☘'}
-            actions={
-              plants.length > 0 ? <Type.Caption>{plants.length}</Type.Caption> : undefined
-            }
-          >
-            {plants.length > 0 ? (
-              <DetailLinkList columns={2}>
-                {plants.map((plant: Plant) => (
-                  <DetailLinkList.Item
-                    key={plant.id}
-                    to={`/plants/${plant.id}`}
-                    primary={plant.common_name}
-                    secondary={<Type.Branded.Latin>{plant.latin_name}</Type.Branded.Latin>}
-                  />
-                ))}
-              </DetailLinkList>
-            ) : (
-              <EmptyState headline="No aligned plants">
-                No plants associated with this planet in the current database.
-              </EmptyState>
-            )}
-          </DetailSection>
-        )}
+        <ResourceBoundary
+          resource={alignedPlants}
+          loading={
+            <div
+              role="status"
+              aria-label="Loading plants"
+              className="grid grid-cols-1 md:grid-cols-2 gap-3"
+            >
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-16 rounded-xl" />
+            </div>
+          }
+          onRetry={retry}
+        >
+          {(plants) => (
+            <DetailSection
+              title="Plants"
+              icon={'☘'}
+              actions={
+                plants.length > 0 ? <Type.Caption>{plants.length}</Type.Caption> : undefined
+              }
+            >
+              {plants.length > 0 ? (
+                <DetailLinkList columns={2}>
+                  {plants.map((plant: Plant) => (
+                    <DetailLinkList.Item
+                      key={plant.id}
+                      to={`/plants/${plant.id}`}
+                      primary={plant.common_name}
+                      secondary={<Type.Branded.Latin>{plant.latin_name}</Type.Branded.Latin>}
+                    />
+                  ))}
+                </DetailLinkList>
+              ) : (
+                <EmptyState headline="No aligned plants">
+                  No plants associated with this planet in the current database.
+                </EmptyState>
+              )}
+            </DetailSection>
+          )}
+        </ResourceBoundary>
 
         <DetailSection title="Optimal Activities">
           <ul className="list-none space-y-1.5">

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { PlantDetail as PlantDetailType } from '../../types'
@@ -10,55 +9,47 @@ import DetailFact, { DetailFactList } from '@/components/design-system/component
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import EthicalPracticePanel from './EthicalPracticePanel'
 
 export default function EntheogenicPlantDetail() {
   const { id } = useParams<{ id: string }>()
-  const [plant, setPlant] = useState<PlantDetailType | null>(null)
-  const [notFound, setNotFound] = useState(false)
-
-  useEffect(() => {
-    if (!id) return
+  const { resource, retry } = useResource(() => {
     const numericId = Number(id)
-    if (Number.isNaN(numericId)) {
-      setNotFound(true)
-      return
-    }
-    setPlant(null)
-    setNotFound(false)
-    api.getPlantById(numericId).then((detail) => {
-      if (!detail) {
-        setNotFound(true)
-        return
-      }
-      setPlant(detail)
-    })
+    if (Number.isNaN(numericId)) return Promise.resolve(null)
+    return api.getPlantById(numericId)
   }, [id])
 
-  if (notFound) {
-    return (
-      <div className="p-8 lg:pl-2">
-        <EmptyState icon="✦" headline="Plant not found">
-          Select a plant from the list to view its profile.
-        </EmptyState>
-      </div>
-    )
-  }
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div
+          role="status"
+          aria-label="Loading"
+          className="p-8 lg:pl-2 space-y-5 animate-fade-in"
+        >
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
+      }
+      missing={
+        <div className="p-8 lg:pl-2">
+          <EmptyState icon="✦" headline="Plant not found">
+            Select a plant from the list to view its profile.
+          </EmptyState>
+        </div>
+      }
+      onRetry={retry}
+    >
+      {(plant) => <EntheogenicPlantRecord plant={plant} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (!plant) {
-    return (
-      <div
-        role="status"
-        aria-label="Loading"
-        className="p-8 lg:pl-2 space-y-5 animate-fade-in"
-      >
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
-      </div>
-    )
-  }
-
+function EntheogenicPlantRecord({ plant }: { plant: PlantDetailType }) {
   const psychoactiveCompounds = plant.compounds.filter((c) => c.psychoactive)
   const clinicalEvidence = plant.ailmentAssociations.filter(
     (a) => a.evidence_level === 'clinical',

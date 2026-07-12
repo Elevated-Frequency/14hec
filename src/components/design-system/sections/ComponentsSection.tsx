@@ -10,6 +10,7 @@ import DetailSection from '../components/DetailSection'
 import DetailFact, { DetailFactList } from '../components/DetailFact'
 import DetailLinkList from '../components/DetailLinkList'
 import EmptyState from '../components/EmptyState'
+import ErrorState from '../components/ErrorState'
 import Badge from '../atoms/Badge'
 import Button from '../atoms/Button'
 import { Icon } from '../atoms/Icon'
@@ -538,6 +539,23 @@ export default function ComponentsSection() {
             Nothing in the materia medica flags this pairing — absence of
             a record is not proof of safety.
           </EmptyState>
+        </div>
+      </Subsection>
+
+      <Subsection title="ErrorState">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          The failure leg of an async surface: the query rejected, so the
+          skeleton must not stay up. Centered icon + headline + body +
+          retry affordance, announced as an <code>alert</code>. Together
+          with <code>Skeleton</code> (loading) and <code>EmptyState</code>{' '}
+          (missing / idle) it completes the declared non-happy-path trio.
+          Views rarely render it directly — <code>ResourceBoundary</code>{' '}
+          maps a <code>Resource</code> (from <code>useResource</code> or{' '}
+          <code>useSubmission</code>) onto the right leg, and renders
+          ErrorState with the hook's <code>retry</code> wired in.
+        </p>
+        <div className="rounded-xl border border-white/5 bg-earth-900/20">
+          <ErrorState onRetry={() => {}}>Please try again.</ErrorState>
         </div>
       </Subsection>
     </Section>

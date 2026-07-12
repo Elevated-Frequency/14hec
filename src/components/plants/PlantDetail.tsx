@@ -10,6 +10,8 @@ import Type from '@/components/design-system/atoms/Type'
 import DetailFact, { DetailFactList } from '@/components/design-system/components/DetailFact'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import Notice from '@/components/design-system/components/Notice'
 import RecordTable from '@/components/design-system/components/RecordTable'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
@@ -23,48 +25,60 @@ const ailmentCategoryBadge: Record<string, BadgeVariant> = {
 }
 
 export default function PlantDetail() {
-  const navigate = useNavigate()
   const { id } = useParams()
   const { search } = useLocation()
   usePageMeta({ back: `/plants${search}` })
-  const [plant, setPlant] = useState<PlantDetailType | null | undefined>(undefined)
+  const { resource, retry } = useResource(() => api.getPlantById(Number(id)), [id])
+
+  useEffect(() => {
+    recentPlantsStore.recordPlantView(Number(id))
+  }, [id])
+
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={<Skeleton.Detail />}
+      missing={
+        <div className="max-w-5xl animate-fade-in">
+          <EmptyState
+            icon={'☘'}
+            headline="Plant not found"
+            action={<Button.Ghost route="/plants">Back to Plants</Button.Ghost>}
+          >
+            No plant lives at this address in the materia medica.
+          </EmptyState>
+        </div>
+      }
+      onRetry={retry}
+    >
+      {(plant) => <PlantRecord plant={plant} search={search} />}
+    </ResourceBoundary>
+  )
+}
+
+function PlantRecord({
+  plant,
+  search,
+}: {
+  plant: PlantDetailType
+  search: string
+}) {
+  const navigate = useNavigate()
   const [collections, setCollections] = useState<CollectionForPlant[]>([])
   const [showCollections, setShowCollections] = useState(false)
 
   useEffect(() => {
-    const plantId = Number(id)
-    api.getPlantById(plantId).then(setPlant)
-    api.getCollectionsForPlant(plantId).then(setCollections).catch(() => {})
-    recentPlantsStore.recordPlantView(plantId)
-  }, [id])
+    api.getCollectionsForPlant(plant.id).then(setCollections).catch(() => {})
+  }, [plant.id])
 
   async function toggleCollection(collectionId: number, currentlyIn: boolean) {
-    const plantId = Number(id)
     if (currentlyIn) {
-      await api.removePlantFromCollection(collectionId, plantId)
+      await api.removePlantFromCollection(collectionId, plant.id)
     } else {
-      await api.addPlantToCollection(collectionId, plantId)
+      await api.addPlantToCollection(collectionId, plant.id)
     }
-    const updated = await api.getCollectionsForPlant(plantId)
+    const updated = await api.getCollectionsForPlant(plant.id)
     setCollections(updated)
-  }
-
-  if (plant === undefined) {
-    return <Skeleton.Detail />
-  }
-
-  if (plant === null) {
-    return (
-      <div className="max-w-5xl animate-fade-in">
-        <EmptyState
-          icon={'☘'}
-          headline="Plant not found"
-          action={<Button.Ghost route="/plants">Back to Plants</Button.Ghost>}
-        >
-          No plant lives at this address in the materia medica.
-        </EmptyState>
-      </div>
-    )
   }
 
   const saved = collections.some((c) => c.contains_plant)

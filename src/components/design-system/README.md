@@ -370,3 +370,34 @@ states:
 
 These are first-class surfaces. Inline strings ("No results found") and
 unstyled fallbacks are not acceptable.
+
+The mechanism behind this rule is the resource model (ARCH-001). One
+discriminated union — `Resource<T>` in `utils/resource.ts` — carries the
+lifecycle every async surface shares:
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle: mount (form surfaces)
+    [*] --> loading: mount (detail routes)
+    idle --> loading: submit
+    loading --> loaded: resolves with data
+    loading --> missing: resolves nullish
+    loading --> failed: rejects
+    failed --> loading: retry
+    loaded --> loading: route param changes
+```
+
+The pure core is node-tested; only the edges touch React:
+
+- `useResource(query, deps)` — detail routes: loading on mount, reload on
+  dep change, `retry` re-runs in place, stale resolves are dropped.
+- `useSubmission(query)` — form surfaces: starts idle, `submit(args)`
+  runs the query, `retry` re-runs the last submission, `reset` clears.
+- `<ResourceBoundary>` — declares a node per leg (loading / idle /
+  missing) and renders `ErrorState` with retry for the failed leg;
+  `children(data)` renders the loaded record.
+
+Feature components never branch on sentinel values (`T | null |
+undefined`, `pending` + `hasSearched` pairs) — they declare. `missing`
+means the query settled and found nothing; a query that resolves with an
+empty array is `loaded`, and the zero-results copy belongs to the view.

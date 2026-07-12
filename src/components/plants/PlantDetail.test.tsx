@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { Routes, Route } from 'react-router-dom'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -162,6 +162,32 @@ describe('PlantDetail — plant not found', () => {
     expect(await screen.findByText('Plant not found')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: /back to plants/i }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('PlantDetail — query failure', () => {
+  // The in-memory api cannot fail on its own, so the rejection is
+  // simulated at the api boundary (ticket ARCH-001's observable outcome:
+  // a failed detail query must surface a retry, never a permanent
+  // skeleton).
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('shows a retry-capable error state, and retry recovers', async () => {
+    const user = userEvent.setup()
+    const plant = await loadPlant(PLANT_ID)
+    vi.spyOn(api, 'getPlantById').mockRejectedValueOnce(new Error('simulated api failure'))
+    renderDetail(`/plants/${PLANT_ID}`)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Something went wrong')
+
+    // The second call goes through to the real in-memory api.
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: plant.common_name }),
     ).toBeInTheDocument()
   })
 })

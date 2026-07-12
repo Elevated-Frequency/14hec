@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { BodySystemDetail, BodySystemPlantPart } from '@/types'
@@ -10,6 +9,8 @@ import DetailFact, { DetailFactList } from '@/components/design-system/component
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -100,35 +101,41 @@ export default function BodySystemsDetail() {
   const { id } = useParams()
   const { search } = useLocation()
   usePageMeta({ back: `/body-systems${search}` })
-  const [detail, setDetail] = useState<BodySystemDetail | null | undefined>(undefined)
+  const { resource, retry } = useResource(() => api.getBodySystemById(Number(id)), [id])
 
-  useEffect(() => {
-    if (id === undefined) return
-    api.getBodySystemById(Number(id)).then(setDetail)
-  }, [id])
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={<Skeleton.Detail />}
+      missing={
+        <div className="max-w-4xl animate-fade-in">
+          <EmptyState
+            icon={'⚕'}
+            headline="Body system not found"
+            action={
+              <Button.Ghost route={`/body-systems${search}`}>
+                Back to Body Systems
+              </Button.Ghost>
+            }
+          >
+            No body system lives at this address.
+          </EmptyState>
+        </div>
+      }
+      onRetry={retry}
+    >
+      {(detail) => <BodySystemRecord detail={detail} search={search} />}
+    </ResourceBoundary>
+  )
+}
 
-  if (detail === undefined) {
-    return <Skeleton.Detail />
-  }
-
-  if (detail === null) {
-    return (
-      <div className="max-w-4xl animate-fade-in">
-        <EmptyState
-          icon={'⚕'}
-          headline="Body system not found"
-          action={
-            <Button.Ghost route={`/body-systems${search}`}>
-              Back to Body Systems
-            </Button.Ghost>
-          }
-        >
-          No body system lives at this address.
-        </EmptyState>
-      </div>
-    )
-  }
-
+function BodySystemRecord({
+  detail,
+  search,
+}: {
+  detail: BodySystemDetail
+  search: string
+}) {
   const orbColor = categoryOrbColor[detail.category] ?? heroOrbs.botanical
 
   return (

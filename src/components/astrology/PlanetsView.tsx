@@ -8,6 +8,8 @@ import DetailFact, {
   DetailFactList,
 } from '@/components/design-system/components/DetailFact'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
@@ -90,50 +92,36 @@ type PlanetFullDetail = PlanetData & { plants?: Plant[] }
 
 export function PlanetDetailView() {
   const { slug: planetSlug } = useParams<{ slug: string }>()
-  const [planets, setPlanets] = useState<PlanetData[]>([])
-  const [detail, setDetail] = useState<PlanetFullDetail | null>(null)
+  const { resource, retry } = useResource(async () => {
+    const planets = await api.getPlanets()
+    const target = planets.find((p) => slug(p.name) === planetSlug?.toLowerCase())
+    if (target === undefined) return null
+    return api.getPlanetById(target.id)
+  }, [planetSlug])
 
-  useEffect(() => {
-    api.getPlanets().then(setPlanets)
-  }, [])
-
-  const target = useMemo(
-    () => planets.find((p) => slug(p.name) === planetSlug?.toLowerCase()),
-    [planets, planetSlug],
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
+          <Skeleton className="h-12 w-56 mb-5" />
+          <Skeleton className="h-28 w-full rounded-xl mb-5" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+      }
+      missing={
+        <EmptyState icon="☉" headline={<>Planet &ldquo;{planetSlug}&rdquo; not found</>}>
+          Choose a planet from the list.
+        </EmptyState>
+      }
+      onRetry={retry}
+    >
+      {(detail) => <PlanetRecord detail={detail} />}
+    </ResourceBoundary>
   )
+}
 
-  useEffect(() => {
-    if (target === undefined) {
-      setDetail(null)
-      return
-    }
-    let cancelled = false
-    api.getPlanetById(target.id).then((d) => {
-      if (!cancelled) setDetail(d)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [target])
-
-  if (planetSlug && planets.length > 0 && target === undefined) {
-    return (
-      <EmptyState icon="☉" headline={<>Planet &ldquo;{planetSlug}&rdquo; not found</>}>
-        Choose a planet from the list.
-      </EmptyState>
-    )
-  }
-
-  if (!detail) {
-    return (
-      <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
-        <Skeleton className="h-12 w-56 mb-5" />
-        <Skeleton className="h-28 w-full rounded-xl mb-5" />
-        <Skeleton className="h-40 w-full rounded-xl" />
-      </div>
-    )
-  }
-
+function PlanetRecord({ detail }: { detail: PlanetFullDetail }) {
   return (
     <article className="p-6 animate-fade-in">
       <div className="flex items-center gap-4 mb-5">

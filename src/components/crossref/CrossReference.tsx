@@ -5,12 +5,11 @@ import type {
   ZodiacSign,
   PlanetData,
   Preparation,
-  CrossRefResult,
-  ContraindicationResult,
 } from '../../types'
 import Button from '@/components/design-system/atoms/Button'
 import Type from '@/components/design-system/atoms/Type'
 import Select, { type SelectOption } from '@/components/design-system/atoms/Select'
+import { useSubmission } from '@/components/design-system/hooks/useSubmission'
 import {
   computeAvailableOptions,
   validateSelections,
@@ -18,7 +17,7 @@ import {
   type CrossRefDataset,
   type CrossRefSelections,
 } from './crossref-engine'
-import CrossReferenceResults from './CrossReferenceResults'
+import CrossReferenceResults, { type CrossRefResultSet } from './CrossReferenceResults'
 
 const ALL_PARTS: SelectOption[] = [
   { value: 'root', label: 'Root' },
@@ -38,6 +37,28 @@ const EMPTY_DATASET: CrossRefDataset = {
   plantPlanet: [],
 }
 
+async function runCrossReference(
+  selections: CrossRefSelections,
+): Promise<CrossRefResultSet> {
+  const params: Record<string, string | number> = {}
+  if (selections.ailment !== null) params.ailmentId = selections.ailment
+  if (selections.zodiac !== null) params.zodiacSignId = selections.zodiac
+  if (selections.planet !== null) params.planetId = String(selections.planet)
+  if (selections.part !== null) params.plantPart = selections.part
+  if (selections.preparation !== null) params.preparationId = selections.preparation
+
+  const contraindicationParams: Record<string, string | number> = {}
+  if (selections.ailment !== null) contraindicationParams.ailmentId = selections.ailment
+  if (selections.zodiac !== null) contraindicationParams.zodiacSignId = selections.zodiac
+  if (selections.planet !== null) contraindicationParams.planetId = String(selections.planet)
+
+  const [recommended, avoid] = await Promise.all([
+    api.crossReference(params),
+    api.crossReferenceContraindications(contraindicationParams),
+  ])
+  return { recommended, avoid }
+}
+
 export default function CrossReference() {
   const [ailments, setAilments] = useState<Ailment[]>([])
   const [signs, setSigns] = useState<ZodiacSign[]>([])
@@ -46,10 +67,7 @@ export default function CrossReference() {
   const [dataset, setDataset] = useState<CrossRefDataset>(EMPTY_DATASET)
 
   const [selections, setSelections] = useState<CrossRefSelections>(EMPTY_SELECTIONS)
-  const [results, setResults] = useState<CrossRefResult[]>([])
-  const [avoidResults, setAvoidResults] = useState<ContraindicationResult[]>([])
-  const [hasSearched, setHasSearched] = useState(false)
-  const [pending, setPending] = useState(false)
+  const search = useSubmission(runCrossReference)
 
   useEffect(() => {
     Promise.all([
@@ -149,39 +167,13 @@ export default function CrossReference() {
   const toNum = (s: string) => (s === '' ? null : Number(s))
   const toNullableStr = (s: string) => (s === '' ? null : s)
 
-  // ── Query ──────────────────────────────────────────────
-  const runQuery = async () => {
-    const params: Record<string, string | number> = {}
-    if (selections.ailment !== null) params.ailmentId = selections.ailment
-    if (selections.zodiac !== null) params.zodiacSignId = selections.zodiac
-    if (selections.planet !== null) params.planetId = String(selections.planet)
-    if (selections.part !== null) params.plantPart = selections.part
-    if (selections.preparation !== null) params.preparationId = selections.preparation
-
-    const contraindicationParams: Record<string, string | number> = {}
-    if (selections.ailment !== null) contraindicationParams.ailmentId = selections.ailment
-    if (selections.zodiac !== null) contraindicationParams.zodiacSignId = selections.zodiac
-    if (selections.planet !== null) contraindicationParams.planetId = String(selections.planet)
-
-    setPending(true)
-    try {
-      const [recResults, avoidRes] = await Promise.all([
-        api.crossReference(params),
-        api.crossReferenceContraindications(contraindicationParams),
-      ])
-      setResults(recResults)
-      setAvoidResults(avoidRes)
-      setHasSearched(true)
-    } finally {
-      setPending(false)
-    }
+  const runQuery = () => {
+    void search.submit(selections)
   }
 
   const clearAll = () => {
     setSelections(EMPTY_SELECTIONS)
-    setResults([])
-    setAvoidResults([])
-    setHasSearched(false)
+    search.reset()
   }
 
   const hasAnyFilter =
@@ -288,12 +280,7 @@ export default function CrossReference() {
 
       {/* Results */}
       <section className="flex-1 lg:overflow-y-auto p-4 md:p-6">
-        <CrossReferenceResults
-          results={results}
-          avoidResults={avoidResults}
-          hasSearched={hasSearched}
-          pending={pending}
-        />
+        <CrossReferenceResults resource={search.resource} onRetry={search.retry} />
       </section>
     </div>
   )
