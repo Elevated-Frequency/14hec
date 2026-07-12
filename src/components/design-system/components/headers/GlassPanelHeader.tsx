@@ -19,6 +19,11 @@ export interface GlassPanelHeaderProps {
    * date ranges. Sits in a `<div>` below the title inside the icon row.
    */
   metadata?: ReactNode
+  /**
+   * Right-aligned controls in the icon + title row — edit/delete on
+   * CRUD surfaces (collections).
+   */
+  actions?: ReactNode
   /** Description paragraph below the icon + title row. */
   description?: string
   /**
@@ -58,6 +63,7 @@ function GlassPanelHeader({
   title,
   titleColor,
   metadata,
+  actions,
   description,
   children,
   className,
@@ -70,10 +76,11 @@ function GlassPanelHeader({
         <span className="text-5xl opacity-40" aria-hidden="true">
           {icon}
         </span>
-        <div>
+        <div className="flex-1 min-w-0">
           <Type.Heading className={titleColor}>{title}</Type.Heading>
           {metadata && <div className="mt-1">{metadata}</div>}
         </div>
+        {actions && <div className="flex-shrink-0 self-start">{actions}</div>}
       </div>
       {description && (
         <p className="text-sm text-earth-300 leading-relaxed">{description}</p>

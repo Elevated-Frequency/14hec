@@ -38,6 +38,22 @@ describe('DetailLinkList — related-entity links on detail pages', () => {
     expect(screen.getByRole('link', { name: /clinical/ })).toBeInTheDocument()
   })
 
+  it('renders an action control as a sibling of the link, never nested inside it', () => {
+    renderList(
+      <DetailLinkList>
+        <DetailLinkList.Item
+          to="/plants/1"
+          primary="Yarrow"
+          action={<button>Remove from collection</button>}
+        />
+      </DetailLinkList>,
+    )
+    const link = screen.getByRole('link', { name: /Yarrow/ })
+    const action = screen.getByRole('button', { name: 'Remove from collection' })
+    expect(link).not.toContainElement(action)
+    expect(link.getAttribute('aria-label')).toBeNull()
+  })
+
   it('lays out as a responsive two-column grid when columns={2}', () => {
     renderList(
       <DetailLinkList columns={2}>
