@@ -1,7 +1,7 @@
 ---
 id: MAINT-001
 type: maintenance
-status: open
+status: resolved
 created: 2026-07-12
 ---
 
@@ -21,3 +21,7 @@ Dead exports invite reuse of superseded patterns; the whole point of DSGN-001 wa
 
 ## Related work
 - DSGN-001 (work/3-done) — commit 4fdd6e5 flagged the dead code
+
+## Working
+
+- 2026-07-12 — Re-validated: ColorChip/DetailFact/AssociatedPlants had zero consumers post-DSGN-001. Deleted the first two; rebuilt AssociatedPlants on DetailLinkList/Type as the single home for the section and pointed SignsView/PlanetsView at it (existing characterization tests protected the extraction — plant-link assertions stayed green). Full suite 446/446; tsc clean.
