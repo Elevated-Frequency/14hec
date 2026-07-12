@@ -6,7 +6,12 @@ import PlanetTile from '../components/PlanetTile'
 import PlanetFlatListRow from '../components/PlanetFlatListRow'
 import FlatListRow from '../components/FlatListRow'
 import FilterBar from '../components/FilterBar'
+import DetailSection from '../components/DetailSection'
+import DetailFact, { DetailFactList } from '../components/DetailFact'
+import DetailLinkList from '../components/DetailLinkList'
+import EmptyState from '../components/EmptyState'
 import Badge from '../atoms/Badge'
+import Button from '../atoms/Button'
 import { Icon } from '../atoms/Icon'
 import Type from '../atoms/Type'
 import {
@@ -371,6 +376,169 @@ export default function ComponentsSection() {
             </li>
           ))}
         </ul>
+      </Subsection>
+
+      {/* ─── Detail view family ─────────────────────────────────────────
+           DetailSection, DetailFactList/DetailFact, DetailLinkList, and
+           EmptyState compose the body of every detail page (Skeleton.Detail,
+           in Atoms, is its loading shape). ─────────────────────────────── */}
+
+      <Subsection title="DetailSection">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          The canonical unit of a detail page's body — a toned card
+          rendered as a <code>&lt;section&gt;</code> labelled by its
+          heading, so every section is a navigable landmark. Tone follows
+          the section's subject: botanical and celestial for plant and
+          astrological subjects, gold for teachings, teal for living
+          presence, danger for contraindications, caution for safety
+          notes. Together with <code>DetailFactList</code>,{' '}
+          <code>DetailLinkList</code>, <code>EmptyState</code>, and{' '}
+          <code>Skeleton.Detail</code> (in Atoms) it forms the
+          detail-view family.
+        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <DetailSection title="Medicinal Uses" icon={<Icon.Aesculapius />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Yarrow staunches bleeding, moves stagnant blood, and breaks
+              fevers by opening the pores.
+            </p>
+          </DetailSection>
+          <DetailSection.Botanical title="Plant Parts" icon={<Icon.Shamrock />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Leaf and flower, harvested in full bloom and dried in loose
+              bundles.
+            </p>
+          </DetailSection.Botanical>
+          <DetailSection.Celestial title="Astrology" icon={<Icon.Venus />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Ruled by Venus, water element — Yarrow bridges the heart and
+              the blood.
+            </p>
+          </DetailSection.Celestial>
+          <DetailSection.Gold title="Teaching" icon={<Icon.Sparkles />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Yarrow teaches boundary — how to stay open to the world
+              without bleeding out into it.
+            </p>
+          </DetailSection.Gold>
+          <DetailSection.Teal title="Living with Yarrow" icon={<Icon.Lotus />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Sit with the plant before harvesting; its presence steadies
+              the breath.
+            </p>
+          </DetailSection.Teal>
+          <DetailSection.Danger
+            title="Contraindications"
+            icon={<Icon.Warning />}
+            actions={<Badge.SeverityHigh>high</Badge.SeverityHigh>}
+          >
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Avoid during pregnancy. Allergy risk for those sensitive to
+              the Asteraceae family. The <code>actions</code> slot hosts
+              right-aligned header content like this severity badge.
+            </p>
+          </DetailSection.Danger>
+          <DetailSection.Caution
+            title="Safety Notes"
+            icon={<Icon.Warning />}
+            className="lg:col-span-2"
+          >
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Extended use may increase photosensitivity. Grid spans go on{' '}
+              <code>className</code> — this card spans both columns via{' '}
+              <code>lg:col-span-2</code>.
+            </p>
+          </DetailSection.Caution>
+        </div>
+      </Subsection>
+
+      <Subsection title="DetailFactList">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          Grid of key-value facts on a detail page — a{' '}
+          <code>&lt;dl&gt;</code>, so screen readers announce each tile as
+          a term/definition pair. Compose with <code>DetailFact</code>{' '}
+          children (a <code>&lt;dt&gt;</code>/<code>&lt;dd&gt;</code>{' '}
+          tile, valid only inside the list). <code>columns</code> is 1, 2
+          (default), or 3.
+        </p>
+        <DetailFactList columns={3}>
+          <DetailFact label="Latin Name">
+            <span className="italic">Achillea millefolium</span>
+          </DetailFact>
+          <DetailFact label="Family">Asteraceae</DetailFact>
+          <DetailFact label="Ruling Planet">Venus</DetailFact>
+          <DetailFact label="Element">Water</DetailFact>
+          <DetailFact label="Energetics">Cooling, drying</DetailFact>
+          <DetailFact label="Parts Used">Leaf, flower</DetailFact>
+        </DetailFactList>
+      </Subsection>
+
+      <Subsection title="DetailLinkList">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          Related-entity links on a detail page — plants for an ailment,
+          plants aligned with a planet, ailments for a body system. A
+          semantic list of link tiles: <code>trailing</code> hosts badges
+          (evidence level, severity), <code>children</code> adds extra
+          rows under the name. Here, plants recommended for wounds and
+          bleeding, badged by evidence level.
+        </p>
+        <DetailLinkList columns={2}>
+          <DetailLinkList.Item
+            to="/design-system"
+            primary="Yarrow"
+            secondary="Achillea millefolium"
+            trailing={<Badge.Clinical>clinical</Badge.Clinical>}
+          />
+          <DetailLinkList.Item
+            to="/design-system"
+            primary="Calendula"
+            secondary="Calendula officinalis"
+            trailing={<Badge.Traditional>traditional</Badge.Traditional>}
+          />
+          <DetailLinkList.Item
+            to="/design-system"
+            primary="Plantain"
+            secondary="Plantago major"
+            trailing={<Badge.Ethnobotanical>ethnobotanical</Badge.Ethnobotanical>}
+          />
+          <DetailLinkList.Item
+            to="/design-system"
+            primary="Shepherd's Purse"
+            secondary="Capsella bursa-pastoris"
+            trailing={<Badge.Anecdotal>anecdotal</Badge.Anecdotal>}
+          />
+        </DetailLinkList>
+      </Subsection>
+
+      <Subsection title="EmptyState">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          Centered icon + headline + body + optional action for the
+          non-happy paths of a detail or results surface: entity not
+          found, query returned nothing, form not yet submitted. Replaces
+          bare inline strings so every empty state reads the same way.
+        </p>
+        <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+          Not found — with recovery action
+        </div>
+        <div className="rounded-xl border border-white/5 bg-earth-900/20 mb-6">
+          <EmptyState
+            icon="☘"
+            headline="Plant not found"
+            action={<Button.Primary>Browse all plants</Button.Primary>}
+          >
+            No plant lives at this address — it may have been renamed or
+            removed from the materia medica.
+          </EmptyState>
+        </div>
+        <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+          Empty results — headline and body only
+        </div>
+        <div className="rounded-xl border border-white/5 bg-earth-900/20">
+          <EmptyState icon="✦" headline="No contraindications recorded">
+            Nothing in the materia medica flags this pairing — absence of
+            a record is not proof of safety.
+          </EmptyState>
+        </div>
       </Subsection>
     </Section>
   )
