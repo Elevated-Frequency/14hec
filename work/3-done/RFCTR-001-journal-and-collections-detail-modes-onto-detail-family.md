@@ -1,8 +1,9 @@
 ---
 id: RFCTR-001
 type: refactor
-status: open
+status: resolved
 created: 2026-07-12
+resolved: 2026-07-12
 ---
 
 # RFCTR-001: journal and collections detail modes onto detail family
@@ -24,6 +25,30 @@ These are the last detail surfaces off the canonical family; leaving them hand-r
 - Collection header gradients are user-chosen data (COLOR_OPTIONS) — data-driven values belong in props designed for them (GlassPanelHeader gradient), mirroring how HMBS/Seasonal pass config gradients.
 - The delete-confirmation flows and icon/color pickers are value-adding CRUD interactions — keep behavior, restyle chrome only.
 - Characterization tests first, per the DSGN-001 pattern (see PlantDetail.test.tsx).
+
+## Working
+
+Resolved 2026-07-12. Characterization tests first (JournalView.test.tsx,
+CollectionsView.test.tsx — 13 tests), then the migration:
+
+- JournalView view mode: entry loads through `useResource`/`ResourceBoundary`
+  (ARCH-001), renders as `DetailSection.Gold` with the prompt callout as a
+  `Notice`; mood tint moved from raw-rgba inline styles to a token class map
+  (`MOOD_TEXT_CLASS`); delete-confirm restyled with token utilities. An entry
+  that does not exist now shows an EmptyState (was a permanent blank).
+- CollectionsView detail mode: `useResource` + boundary (remove-plant reloads
+  via `retry()`); header is `GlassPanelHeader` with the user-chosen color
+  passed as its data-driven gradient prop; plant rows are `DetailLinkList`
+  items — real links now, not click-handler buttons — with the remove control
+  in a new `action` slot; empty collection and not-found render via EmptyState.
+- Family extensions made for CRUD surfaces, both tested: `DetailLinkList.Item
+  action` (renders as a sibling of the link — anchors cannot contain buttons)
+  and `GlassPanelHeader actions` (right-aligned edit/delete in the title row).
+- Behavior kept: edit prefill, delete confirmations, remove-plant, form modes
+  untouched (out of scope per ticket). Remaining `input-field`/`card`/inline
+  styles live only inside `renderForm` in both files.
+
+502 tests green; production build clean.
 
 ## Related work
 - DSGN-001 (work/3-done) — established the family; commits 34bfbfb…4fdd6e5

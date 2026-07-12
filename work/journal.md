@@ -14,6 +14,8 @@
 
 ## Log
 
+- 2026-07-12:15:01:57 — RFCTR-001 — done: journal view mode + collections detail mode on the detail family; DetailLinkList action + GlassPanelHeader actions slots added; not-found blanks replaced with EmptyState
+- 2026-07-12:14:41:38 — RFCTR-001 — started
 - 2026-07-12:14:41:06 — IMPRV-001 — amended: absorption-very-fast tier restored per review; bucketing made case-insensitive
 - 2026-07-12:14:37:08 — IMPRV-001 — done: Badge.Neutral/Badge.Muted + absorption scale; five local chip spans replaced, catalog + Rule #7 updated
 - 2026-07-12:14:29:57 — IMPRV-001 — started
