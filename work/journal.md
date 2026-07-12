@@ -14,6 +14,8 @@
 
 ## Log
 
+- 2026-07-12:14:13:07 — ARCH-001 — done: Resource<T> model + useResource/useSubmission/ResourceBoundary/ErrorState; 14 call sites migrated, error leg now recoverable
+- 2026-07-12:10:50:06 — ARCH-001 — started
 - 2026-07-12:10:47:33 — MAINT-001 — done: dead AstrologyShared helpers deleted; AssociatedPlants extracted onto detail family
 - 2026-07-12:10:43:58 — MAINT-001 — started
 - 2026-07-12:10:37:12 — ARCH-001 — defined: canonical async resource state model for loading/empty/error

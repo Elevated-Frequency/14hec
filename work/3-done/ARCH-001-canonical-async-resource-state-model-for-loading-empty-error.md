@@ -1,8 +1,9 @@
 ---
 id: ARCH-001
 type: architecture
-status: open
+status: resolved
 created: 2026-07-12
+resolved: 2026-07-12
 ---
 
 # ARCH-001: canonical async resource state model for loading/empty/error
@@ -53,6 +54,45 @@ flowchart LR
 - missing covers both not-found (detail) and zero-results (query surfaces); whether those deserve distinct states is a design decision for the maker.
 - Scope caution: list views (CatalogEmpty/ListDetailEmpty) carry URL-filter semantics — leave them out of the first pass rather than forcing one abstraction over both.
 - If the work turns out to be mechanical extraction with no real modeling decisions, route it back down to a refactor ticket instead.
+
+## Working
+
+Re-validated 2026-07-12: all fourteen call sites still hand-encode the lifecycle —
+`T | null | undefined` in PlantDetail:30, AilmentDetail:32, WellnessDetail:20,
+BodySystemsDetail:103, PreparationDetail:35, DoctrineDetail:84; `T | null` in
+SignsView:107, PlanetsView:94, EntheogenicPlantDetail:17 (+ a `notFound` bool);
+`Plant[] | undefined` in PlanetaryTimingDetail:53; `results + pending + hasSearched`
+in NatalInput/NatalChartResults and CrossReference/CrossReferenceResults. No
+ErrorState exists anywhere; a rejected promise leaves the skeleton up forever.
+
+Design decisions:
+- Pure core `Resource<T>` discriminated union — `idle | loading | loaded | missing |
+  failed` — with constructors and `settle()` (nullish resolve → missing) in
+  `design-system/utils/resource.ts`. Status names follow the web vocabulary already
+  established by `useGeolocation`'s `GeoState`.
+- `missing` is first-class and means "the query resolved to nothing" (not-found).
+  Zero-results on query surfaces stays a `loaded` concern rendered by the view —
+  the two have different copy and different semantics, so they are not merged.
+- Two thin hooks in `design-system/hooks/useResource.ts`: `useResource` (effect-
+  driven, detail routes: loading on mount, reload on dep change, retry, stale-
+  resolve cancellation) and `useSubmission` (submit surfaces: starts idle, submit
+  → loading, retry re-runs the last submission).
+- `ResourceBoundary` in `design-system/components/` declares the render mapping:
+  loading → skeleton prop, missing → EmptyState prop, failed → ErrorState with
+  retry, idle → idle prop, loaded → children(data).
+- `ErrorState` built per Rule #10 mirroring EmptyState's API, `role="alert"`,
+  retry affordance.
+- List views (CatalogEmpty/ListDetailEmpty URL-filter semantics) stay out of
+  scope, per the ticket's caution.
+
+Resolution (commit 314217f): built `Resource<T>` core + `useResource` /
+`useSubmission` hooks + `ResourceBoundary` + `ErrorState`; migrated all
+fourteen call sites. Outcomes verified: (1) PlantDetail.test.tsx simulates an
+api rejection and observes the alert + working retry; (2) the sentinel greps
+(`| null | undefined>(undefined)`, `hasSearched`/`setPending`, `T[] |
+undefined`) return zero feature-component hits; (3) ErrorState is catalogued
+in /design-system beside Skeleton and EmptyState, and Rule #10 in the README
+now documents the mechanism. 480 tests green; production build clean.
 
 ## Related work
 - DSGN-001 (work/3-done) — unified the visuals and standardized the tri-state as an interim convention; commits 05b7371, 4fdd6e5
