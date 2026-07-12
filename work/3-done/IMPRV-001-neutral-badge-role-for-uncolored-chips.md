@@ -1,8 +1,9 @@
 ---
 id: IMPRV-001
 type: improvement
-status: open
+status: resolved
 created: 2026-07-12
+resolved: 2026-07-12
 ---
 
 # IMPRV-001: neutral badge role for uncolored chips
@@ -21,6 +22,30 @@ Recurring local workarounds are how a third vocabulary creeps in; four sites in 
 
 ## Discovery notes
 (advisory) The recurring styles cluster around `bg-earth-800/40 text-earth-300 ring-earth-600/20`. Absorption speed may want a small ordinal scale (fast/moderate/slow) rather than pure neutral — decide during design, not here.
+
+## Working
+
+Design review outcome (2026-07-12):
+- `neutral` role added to Badge (`bg-earth-800/50 text-earth-300
+  ring-earth-600/20`) with `Badge.Neutral`, plus `muted` (`Badge.Muted`) as its
+  receded companion for the de-emphasized tail of an ordinal scale.
+- Absorption speed got its own ordinal role per the discovery note:
+  `absorption-fast / -moderate / -slow`. The free-text data values are bucketed
+  by a shared `absorptionVariant()` in `preparations/AbsorptionBadge.tsx` —
+  which also absorbed a fifth duplicate found in PreparationList.tsx.
+- Sites migrated: SignsView modality, NatalChartResults modality, SeasonalDetail
+  (element fallback, sign fallback, theme pills), HMBSDomainDetail StrengthBadge
+  (secondary → neutral, tertiary → muted), PreparationDetail + PreparationList
+  AbsorptionBadge.
+- Deliberate visual unifications: seasonal theme pills earth-800/40 → /50; HMBS
+  secondary earth-700/30 → neutral's earth-800/50; the list's Very Fast / Fast
+  two-tier green and 10px size collapse onto the single absorption-fast at
+  standard badge size.
+- Catalog documents Neutral (with the "earned fallback" rule) and Absorption;
+  README Rule #7 lists both roles.
+
+Resolution: `grep bg-earth-800/50|bg-earth-700/30|…` returns no feature-component
+chips; 487 tests green.
 
 ## Related work
 - DSGN-001 (work/3-done) — flagged in three migration reports
