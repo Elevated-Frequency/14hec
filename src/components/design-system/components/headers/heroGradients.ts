@@ -32,8 +32,11 @@ export const heroGradients = {
   // Planets
   sun: `linear-gradient(135deg, rgba(245, 158, 11, 0.10), ${DARK_STANDARD})`,
   moon: `linear-gradient(135deg, rgba(147, 197, 253, 0.08), ${DARK_STANDARD})`,
+  mercury: `linear-gradient(135deg, rgba(52, 211, 153, 0.08), ${DARK_STANDARD})`,
   venus: `linear-gradient(135deg, rgba(244, 114, 182, 0.08), ${DARK_STANDARD})`,
   mars: `linear-gradient(135deg, rgba(248, 113, 113, 0.08), ${DARK_STANDARD})`,
+  jupiter: `linear-gradient(135deg, rgba(196, 181, 253, 0.08), ${DARK_STANDARD})`,
+  saturn: `linear-gradient(135deg, rgba(156, 163, 175, 0.08), ${DARK_STANDARD})`,
 } as const
 
 export type HeroGradientKey = keyof typeof heroGradients

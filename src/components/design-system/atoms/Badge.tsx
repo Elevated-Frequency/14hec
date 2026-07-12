@@ -12,6 +12,13 @@ import type { ReactNode } from 'react'
  * - Severity — high / moderate / low (contraindications). Keys are
  *   prefixed (`severity-high`) so dynamic call sites read
  *   `<Badge variant={`severity-${ci.severity}`}>`.
+ * - Body-system category — organ / system / tissue / gland / structure.
+ * - Relevance — how strongly an ailment maps to a body system. Prefixed
+ *   (`relevance-primary`) because the bare data values are generic words.
+ * - Correspondence — the tradition behind a plant/food correspondence.
+ *   Prefixed (`correspondence-tcm`) and keyed by the underscore data
+ *   values; note `correspondence-clinical` (blue) is a different role
+ *   than evidence `clinical` (green).
  */
 export type BadgeVariant =
   | 'conventional'
@@ -32,6 +39,20 @@ export type BadgeVariant =
   | 'severity-high'
   | 'severity-moderate'
   | 'severity-low'
+  | 'organ'
+  | 'system'
+  | 'tissue'
+  | 'gland'
+  | 'structure'
+  | 'relevance-primary'
+  | 'relevance-secondary'
+  | 'relevance-associated'
+  | 'correspondence-doctrine_of_signatures'
+  | 'correspondence-traditional_herbalism'
+  | 'correspondence-nutritional'
+  | 'correspondence-tcm'
+  | 'correspondence-ayurvedic'
+  | 'correspondence-clinical'
 
 export interface BadgeProps {
   variant?: BadgeVariant
@@ -68,6 +89,23 @@ const variantClass: Record<BadgeVariant, string> = {
   'severity-high': 'bg-red-500/10 text-red-300 ring-red-500/20',
   'severity-moderate': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
   'severity-low': 'bg-yellow-500/10 text-yellow-300 ring-yellow-500/20',
+  // Body-system category
+  organ: 'bg-rose-500/10 text-rose-300 ring-rose-500/20',
+  system: 'bg-blue-500/10 text-blue-300 ring-blue-500/20',
+  tissue: 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
+  gland: 'bg-purple-500/10 text-purple-300 ring-purple-500/20',
+  structure: 'bg-green-500/10 text-green-300 ring-green-500/20',
+  // Relevance
+  'relevance-primary': 'bg-green-500/10 text-green-300 ring-green-500/20',
+  'relevance-secondary': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
+  'relevance-associated': 'bg-blue-500/10 text-blue-300 ring-blue-500/20',
+  // Correspondence
+  'correspondence-doctrine_of_signatures': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
+  'correspondence-traditional_herbalism': 'bg-green-500/10 text-green-300 ring-green-500/20',
+  'correspondence-nutritional': 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/20',
+  'correspondence-tcm': 'bg-red-500/10 text-red-300 ring-red-500/20',
+  'correspondence-ayurvedic': 'bg-orange-500/10 text-orange-300 ring-orange-500/20',
+  'correspondence-clinical': 'bg-blue-500/10 text-blue-300 ring-blue-500/20',
 }
 
 /**
