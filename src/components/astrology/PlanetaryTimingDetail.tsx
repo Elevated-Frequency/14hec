@@ -1,10 +1,18 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
-import { Link } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { PlanetData, Plant } from '../../types'
-import Text from '@/components/design-system/atoms/Text'
 import Button from '@/components/design-system/atoms/Button'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
+import Type from '@/components/design-system/atoms/Type'
+import DetailLinkList from '@/components/design-system/components/DetailLinkList'
+import DetailSection from '@/components/design-system/components/DetailSection'
+import EmptyState from '@/components/design-system/components/EmptyState'
+import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
+import {
+  heroGradients,
+  type HeroGradientKey,
+} from '@/components/design-system/components/headers/heroGradients'
 import { getPlanetaryTiming } from '@/lib/astro'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -29,16 +37,6 @@ const planetSymbols: Record<string, string> = {
   Mars: '♂', Jupiter: '♃', Saturn: '♄'
 }
 
-const planetGradients: Record<string, string> = {
-  Sun: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(16, 15, 12, 0.85))',
-  Moon: 'linear-gradient(135deg, rgba(147, 197, 253, 0.08), rgba(16, 15, 12, 0.85))',
-  Mercury: 'linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(16, 15, 12, 0.85))',
-  Venus: 'linear-gradient(135deg, rgba(244, 114, 182, 0.08), rgba(16, 15, 12, 0.85))',
-  Mars: 'linear-gradient(135deg, rgba(248, 113, 113, 0.08), rgba(16, 15, 12, 0.85))',
-  Jupiter: 'linear-gradient(135deg, rgba(196, 181, 253, 0.08), rgba(16, 15, 12, 0.85))',
-  Saturn: 'linear-gradient(135deg, rgba(156, 163, 175, 0.08), rgba(16, 15, 12, 0.85))'
-}
-
 function formatTime(date: Date): string {
   return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
@@ -51,8 +49,8 @@ export default function PlanetaryTimingDetail() {
     ? planetSlug.charAt(0).toUpperCase() + planetSlug.slice(1).toLowerCase()
     : ''
 
-  const [plants, setPlants] = useState<Plant[]>([])
-  const [loading, setLoading] = useState(true)
+  // undefined while the aligned plants are loading.
+  const [plants, setPlants] = useState<Plant[] | undefined>(undefined)
   const { geo } = useGeolocation()
 
   const coords = geo.status === 'resolved'
@@ -71,91 +69,118 @@ export default function PlanetaryTimingDetail() {
 
   useEffect(() => {
     if (!planetName) return
-    setLoading(true)
+    setPlants(undefined)
     api.getPlanets().then(async (allPlanets: PlanetData[]) => {
       const planet = allPlanets.find(p => p.name === planetName)
       if (planet) {
         const detail = await api.getPlanetById(planet.id)
         setPlants(detail?.plants || [])
+      } else {
+        setPlants([])
       }
-      setLoading(false)
     })
   }, [planetName])
 
   if (!planetName || !planetSymbols[planetName]) {
     return (
       <div className="max-w-4xl animate-fade-in">
-        <Button.Ghost route={`/astrology/planetary-timing${search}`} className="mb-4 hidden lg:inline-flex items-center gap-1">
-          {'←'} Planetary Timing
-        </Button.Ghost>
-        <p className="text-earth-500">Unknown planet.</p>
+        <EmptyState
+          icon={'☽'}
+          headline="Planet not found"
+          action={
+            <Button.Ghost route={`/astrology/planetary-timing${search}`}>
+              Back to Planetary Timing
+            </Button.Ghost>
+          }
+        >
+          Only the seven classical planets keep planetary hours.
+        </EmptyState>
       </div>
     )
   }
 
+  const gradient =
+    heroGradients[planetName.toLowerCase() as HeroGradientKey] ?? heroGradients.ambient
+
   return (
     <div className="max-w-4xl animate-fade-in">
-      <Button.Ghost route={`/astrology/planetary-timing${search}`} className="mb-4 hidden lg:inline-flex items-center gap-1">
+      <Button.Ghost
+        route={`/astrology/planetary-timing${search}`}
+        className="mb-4 hidden lg:inline-flex items-center gap-1"
+      >
         {'←'} Planetary Timing
       </Button.Ghost>
 
-      <div className="card-glow-celestial mb-5" style={{ background: planetGradients[planetName] }}>
+      <HeroHeader gradient={gradient} className="mb-5">
         <div className="flex items-center gap-3 mb-1">
-          <span className="text-4xl">{planetSymbols[planetName]}</span>
-          <div>
-            <Text.PageTitle className="mb-0">{planetName}-Aligned Plants</Text.PageTitle>
-          </div>
+          <span aria-hidden="true" className="text-4xl">{planetSymbols[planetName]}</span>
+          <Type.PageTitle className="mb-0">{planetName}-Aligned Plants</Type.PageTitle>
         </div>
-        <p className="text-sm text-earth-400">
+        <Type.Caption as="p" className="mt-1">
           Plants best harvested, prepared, or taken during {planetName} hours and days.
-        </p>
-      </div>
+        </Type.Caption>
+      </HeroHeader>
 
-      {currentHours.length > 0 && timing && (
-        <div className="card mb-5">
-          <Text.SectionLabel>{planetName} hours today</Text.SectionLabel>
-          <div className="mt-2 space-y-1">
-            {currentHours.map(h => (
-              <div key={h.startTime.getTime()} className="text-sm text-earth-400">
-                {h.isDay ? '☉' : '☽'} {h.isDay ? 'Day' : 'Night'} hour {h.hourNumber} — {formatTime(h.startTime)} to {formatTime(h.endTime)}
-              </div>
-            ))}
+      <div className="space-y-5">
+        {currentHours.length > 0 && timing && (
+          <DetailSection title={`${planetName} hours today`}>
+            <ul className="list-none space-y-1">
+              {currentHours.map(h => (
+                <li key={h.startTime.getTime()} className="text-sm text-earth-400">
+                  <span aria-hidden="true">{h.isDay ? '☉' : '☽'}</span>{' '}
+                  {h.isDay ? 'Day' : 'Night'} hour {h.hourNumber} —{' '}
+                  {formatTime(h.startTime)} to {formatTime(h.endTime)}
+                </li>
+              ))}
+            </ul>
+          </DetailSection>
+        )}
+
+        {plants === undefined ? (
+          <div
+            role="status"
+            aria-label="Loading plants"
+            className="grid grid-cols-1 md:grid-cols-2 gap-3"
+          >
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
           </div>
-        </div>
-      )}
+        ) : (
+          <DetailSection
+            title="Plants"
+            icon={'☘'}
+            actions={
+              plants.length > 0 ? <Type.Caption>{plants.length}</Type.Caption> : undefined
+            }
+          >
+            {plants.length > 0 ? (
+              <DetailLinkList columns={2}>
+                {plants.map((plant: Plant) => (
+                  <DetailLinkList.Item
+                    key={plant.id}
+                    to={`/plants/${plant.id}`}
+                    primary={plant.common_name}
+                    secondary={<Type.Branded.Latin>{plant.latin_name}</Type.Branded.Latin>}
+                  />
+                ))}
+              </DetailLinkList>
+            ) : (
+              <EmptyState headline="No aligned plants">
+                No plants associated with this planet in the current database.
+              </EmptyState>
+            )}
+          </DetailSection>
+        )}
 
-      {loading ? (
-        <div className="text-earth-500 text-sm animate-pulse">Loading plants...</div>
-      ) : plants.length > 0 ? (
-        <div className="card mb-5">
-          <Text.SectionTitle as="h3" className="mb-3">Plants</Text.SectionTitle>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {plants.map((plant: Plant) => (
-              <Link
-                key={plant.id}
-                to={`/plants/${plant.id}`}
-                className="rounded-xl p-3 transition-colors duration-200 hover:bg-white/[0.03]"
-                style={{ background: 'rgba(36, 34, 30, 0.5)', border: '1px solid rgba(255, 255, 255, 0.05)' }}
-              >
-                <span className="text-botanical-400 font-medium">{plant.common_name}</span>
-                <span className="text-earth-500 text-xs ml-2 italic">{plant.latin_name}</span>
-              </Link>
+        <DetailSection title="Optimal Activities">
+          <ul className="list-none space-y-1.5">
+            {getOptimalActivities(planetName).map((act) => (
+              <li key={act} className="text-sm text-earth-400">{act}</li>
             ))}
-          </div>
-        </div>
-      ) : (
-        <div className="card mb-5">
-          <p className="text-earth-600 text-sm">No plants associated with this planet in the current database.</p>
-        </div>
-      )}
-
-      <div className="card">
-        <Text.SectionTitle as="h3" className="mb-3">Optimal Activities</Text.SectionTitle>
-        <div className="space-y-1.5">
-          {getOptimalActivities(planetName).map((act, i) => (
-            <p key={i} className="text-sm text-earth-400">{act}</p>
-          ))}
-        </div>
+          </ul>
+        </DetailSection>
       </div>
     </div>
   )

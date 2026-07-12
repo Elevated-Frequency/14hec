@@ -1,40 +1,56 @@
 import { useState, useEffect } from 'react'
-import { useLocation, useParams, useNavigate } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
-import type { AilmentDetail as AilmentDetailType } from '@/types'
+import type { Ailment, AilmentDetail as AilmentDetailType } from '@/types'
+import Badge, { type BadgeVariant } from '@/components/design-system/atoms/Badge'
 import Button from '@/components/design-system/atoms/Button'
-import Text from '@/components/design-system/atoms/Text'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
+import Type from '@/components/design-system/atoms/Type'
+import DetailSection from '@/components/design-system/components/DetailSection'
+import DetailLinkList from '@/components/design-system/components/DetailLinkList'
+import EmptyState from '@/components/design-system/components/EmptyState'
+import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
+import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
+
+const categoryBadgeVariant: Record<Ailment['category'], 'earth' | 'water' | 'air'> = {
+  physical: 'earth',
+  emotional: 'water',
+  spiritual: 'air',
+}
+
+const categoryOrbColor: Record<Ailment['category'], string> = {
+  physical: heroOrbs.botanical,
+  emotional: heroOrbs.blue,
+  spiritual: heroOrbs.gold,
+}
 
 export default function AilmentDetail() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { search } = useLocation()
   usePageMeta({ back: `/ailments${search}` })
-  const [ailment, setAilment] = useState<AilmentDetailType | null>(null)
+  const [ailment, setAilment] = useState<AilmentDetailType | null | undefined>(undefined)
 
   useEffect(() => {
     api.getAilmentById(Number(id)).then(setAilment)
   }, [id])
 
-  if (!ailment) {
-    return (
-      <div className="max-w-4xl animate-fade-in">
-        <div className="skeleton h-5 w-32 mb-6" />
-        <div className="skeleton h-48 w-full rounded-3xl mb-8" />
-        <div className="skeleton h-32 w-full rounded-2xl mb-6" />
-        <div className="skeleton h-64 w-full rounded-2xl" />
-      </div>
-    )
+  if (ailment === undefined) {
+    return <Skeleton.Detail />
   }
 
-  const categoryColor = ailment.category === 'physical' ? 'earth' : ailment.category === 'emotional' ? 'water' : 'air'
-
-  const heroOrbColor = ailment.category === 'physical'
-    ? 'rgba(61, 138, 94, 0.3)'
-    : ailment.category === 'emotional'
-    ? 'rgba(59, 130, 246, 0.3)'
-    : 'rgba(234, 179, 8, 0.3)'
+  if (ailment === null) {
+    return (
+      <EmptyState
+        headline="Ailment not found"
+        action={
+          <Button.Ghost route={`/ailments${search}`}>
+            {'←'} Back to Ailments
+          </Button.Ghost>
+        }
+      />
+    )
+  }
 
   return (
     <div className="max-w-4xl animate-fade-in">
@@ -42,153 +58,125 @@ export default function AilmentDetail() {
         route={`/ailments${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"
       >
-        {'\u2190'} Back to Ailments
+        {'←'} Back to Ailments
       </Button.Ghost>
 
-      {/* Header */}
-      <div className="hero-section mb-8">
-        <div className="hero-orb w-64 h-64 -top-20 -right-20" style={{ background: heroOrbColor }} />
-        <div className="hero-orb w-40 h-40 -bottom-10 -left-10" style={{ background: heroOrbColor, animationDelay: '2s' }} />
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
-            <Text.Display>{ailment.name}</Text.Display>
-            <span className={`badge badge-${categoryColor}`}>{ailment.category}</span>
-          </div>
-          <p className="text-sm text-earth-500">{ailment.body_system}</p>
-          <p className="text-earth-300 mt-3 leading-relaxed">{ailment.description}</p>
-          {ailment.symptoms && (
-            <p className="text-sm text-earth-400 mt-3">
-              <span className="text-earth-500 font-medium">Symptoms:</span> {ailment.symptoms}
-            </p>
-          )}
-          <div className="divider-gradient mt-6" />
+      <HeroHeader orbs={categoryOrbColor[ailment.category]}>
+        <div className="flex items-center gap-3 mb-2">
+          <Type.Display>{ailment.name}</Type.Display>
+          <Badge variant={categoryBadgeVariant[ailment.category]}>{ailment.category}</Badge>
         </div>
-      </div>
+        <p className="text-sm text-earth-500">{ailment.body_system}</p>
+        <p className="text-earth-300 mt-3 leading-relaxed">{ailment.description}</p>
+        {ailment.symptoms && (
+          <p className="text-sm text-earth-400 mt-3">
+            <span className="text-earth-500 font-medium">Symptoms:</span> {ailment.symptoms}
+          </p>
+        )}
+      </HeroHeader>
 
       {/* Astrological connections */}
       {(ailment.planetAssociations.length > 0 || ailment.zodiacAssociations.length > 0) && (
-        <div className="card-glow-celestial mb-6">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-xl opacity-50">{'\u2609'}</span>
-            <Text.SectionTitle className="mb-0">Astrological Associations</Text.SectionTitle>
-          </div>
-          <div className="flex flex-wrap gap-3">
+        <DetailSection.Celestial
+          title="Astrological Associations"
+          icon={'☉'}
+          className="mb-6"
+        >
+          <ul role="list" className="list-none flex flex-wrap gap-3">
             {ailment.planetAssociations.map((assoc) => (
-              <span key={assoc.planet_name} className="badge badge-celestial text-sm px-3 py-1">
+              <li
+                key={assoc.planet_name}
+                className="inline-flex items-center rounded-md px-3 py-1 text-sm ring-1 ring-inset bg-celestial-500/10 text-celestial-300 ring-celestial-500/20"
+              >
                 {assoc.symbol} {assoc.planet_name}
-              </span>
+              </li>
             ))}
             {ailment.zodiacAssociations.map((assoc) => (
-              <span key={assoc.sign_name} className="badge badge-celestial text-sm px-3 py-1">
+              <li
+                key={assoc.sign_name}
+                className="inline-flex items-center rounded-md px-3 py-1 text-sm ring-1 ring-inset bg-celestial-500/10 text-celestial-300 ring-celestial-500/20"
+              >
                 {assoc.symbol} {assoc.sign_name}
-              </span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </DetailSection.Celestial>
       )}
 
-      {/* Plant recommendations */}
-      <div className="card">
-        <div className="flex items-center gap-3 mb-4">
-          <span className="text-xl opacity-50">{'\u2618'}</span>
-          <Text.SectionTitle className="mb-0">Plant Recommendations</Text.SectionTitle>
-        </div>
+      <DetailSection title="Plant Recommendations" icon={'☘'}>
         {ailment.plantRecommendations.length > 0 ? (
-          <div className="space-y-3">
+          <DetailLinkList>
             {ailment.plantRecommendations.map((rec, i) => (
-              <div
+              <DetailLinkList.Item
                 key={i}
-                className="rounded-xl p-4 hover:border-earth-700/40 transition-colors inner-panel"
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <button
-                    onClick={() => navigate('/plants/' + rec.plant_id)}
-                    className="text-botanical-400 hover:text-botanical-300 font-display font-medium transition-colors"
-                  >
-                    {rec.common_name}
-                  </button>
-                  <span className={`evidence-badge evidence-${rec.evidence_level}`}>
+                to={`/plants/${rec.plant_id}`}
+                primary={rec.common_name}
+                secondary={<Type.Branded.Latin>{rec.latin_name}</Type.Branded.Latin>}
+                trailing={
+                  <Badge variant={rec.evidence_level as BadgeVariant}>
                     {rec.evidence_level}
-                  </span>
-                </div>
-                <p className="text-sm text-earth-500 italic mb-2">{rec.latin_name}</p>
-                <div className="flex gap-4 text-xs text-earth-400">
-                  {rec.part_type && (
-                    <span>
-                      <span className="text-earth-500 font-medium">Part:</span> {rec.part_type.replace('_', ' ')}
-                    </span>
-                  )}
-                  {rec.preparation_name && (
-                    <span>
-                      <span className="text-earth-500 font-medium">Prep:</span> {rec.preparation_name}
-                    </span>
-                  )}
-                </div>
+                  </Badge>
+                }
+              >
+                {(rec.part_type || rec.preparation_name) && (
+                  <div className="flex gap-4 text-xs text-earth-400 mt-2">
+                    {rec.part_type && (
+                      <span>
+                        <span className="text-earth-500 font-medium">Part:</span>{' '}
+                        {rec.part_type.replace('_', ' ')}
+                      </span>
+                    )}
+                    {rec.preparation_name && (
+                      <span>
+                        <span className="text-earth-500 font-medium">Prep:</span>{' '}
+                        {rec.preparation_name}
+                      </span>
+                    )}
+                  </div>
+                )}
                 {rec.efficacy_notes && (
-                  <p className="text-xs text-earth-400 mt-2 leading-relaxed">{rec.efficacy_notes}</p>
+                  <p className="text-xs text-earth-400 mt-2 leading-relaxed">
+                    {rec.efficacy_notes}
+                  </p>
                 )}
                 {rec.dosage_notes && (
                   <p className="text-xs text-earth-500 mt-1">Dosage: {rec.dosage_notes}</p>
                 )}
-              </div>
+              </DetailLinkList.Item>
             ))}
-          </div>
+          </DetailLinkList>
         ) : (
-          <p className="text-earth-500 text-sm">No plant recommendations found for this ailment.</p>
+          <Type.Caption as="p">
+            No plant recommendations found for this ailment.
+          </Type.Caption>
         )}
-      </div>
+      </DetailSection>
 
-      {/* Plants to Avoid */}
       {ailment.plantsToAvoid && ailment.plantsToAvoid.length > 0 && (
-        <div
-          className="card mt-6"
-          style={{
-            background: 'rgba(220, 38, 38, 0.06)',
-            border: '1px solid rgba(220, 38, 38, 0.1)'
-          }}
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-xl text-red-400">{'\u26D4'}</span>
-            <Text.SectionTitle className="text-red-300 mb-0">Plants to Avoid</Text.SectionTitle>
-          </div>
-          <div className="space-y-3">
+        <DetailSection.Danger title="Plants to Avoid" icon={'⛔'} className="mt-6">
+          <DetailLinkList>
             {ailment.plantsToAvoid.map((plant, i) => (
-              <div
+              <DetailLinkList.Item
                 key={i}
-                className="rounded-xl p-4 transition-colors"
-                style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(220, 38, 38, 0.08)'
-                }}
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <button
-                    onClick={() => navigate('/plants/' + plant.plant_id)}
-                    className="text-red-300 hover:text-red-200 font-display font-medium transition-colors"
-                  >
-                    {plant.common_name}
-                  </button>
-                  <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-md ring-1 ring-inset ${
-                    plant.severity === 'high'
-                      ? 'bg-red-500/10 text-red-300 ring-red-500/20'
-                      : plant.severity === 'moderate'
-                      ? 'bg-amber-500/10 text-amber-300 ring-amber-500/20'
-                      : 'bg-yellow-500/10 text-yellow-300 ring-yellow-500/20'
-                  }`}>
+                to={`/plants/${plant.plant_id}`}
+                primary={plant.common_name}
+                secondary={<Type.Branded.Latin>{plant.latin_name}</Type.Branded.Latin>}
+                trailing={
+                  <Badge variant={`severity-${plant.severity}` as BadgeVariant}>
                     {plant.severity}
-                  </span>
-                </div>
-                <p className="text-sm text-earth-500 italic mb-2">{plant.latin_name}</p>
+                  </Badge>
+                }
+              >
                 {plant.reason && (
-                  <p className="text-xs text-earth-400 leading-relaxed">{plant.reason}</p>
+                  <p className="text-xs text-earth-400 mt-2 leading-relaxed">{plant.reason}</p>
                 )}
                 {plant.notes && (
                   <p className="text-xs text-earth-500 mt-1 italic">{plant.notes}</p>
                 )}
-              </div>
+              </DetailLinkList.Item>
             ))}
-          </div>
-        </div>
+          </DetailLinkList>
+        </DetailSection.Danger>
       )}
     </div>
   )

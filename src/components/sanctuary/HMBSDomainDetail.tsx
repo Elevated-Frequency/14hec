@@ -1,14 +1,48 @@
 import { useState, useEffect } from 'react'
-import { useLocation, useParams, useNavigate, Navigate, Link } from 'react-router-dom'
+import { useLocation, useParams, Navigate, Link } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Ailment, HMBSPlant } from '../../types'
 import Text from '@/components/design-system/atoms/Text'
-import { getDomainByKey, HMBS_DOMAINS, DOMAIN_CSS_MAP, STRENGTH_LABELS } from './hmbs-domains'
+import Badge from '@/components/design-system/atoms/Badge'
+import GlassPanelHeader from '@/components/design-system/components/headers/GlassPanelHeader'
+import DetailSection from '@/components/design-system/components/DetailSection'
+import DetailFact, { DetailFactList } from '@/components/design-system/components/DetailFact'
+import DetailLinkList from '@/components/design-system/components/DetailLinkList'
+import EmptyState from '@/components/design-system/components/EmptyState'
+import { getDomainByKey, HMBS_DOMAINS, STRENGTH_LABELS, type HMBSDomain } from './hmbs-domains'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
+
+/**
+ * Ritual list markers, keyed statically so Tailwind sees the literal
+ * class names (a template string like `bg-${color}-400/50` is invisible
+ * to the content scanner).
+ */
+const RITUAL_MARKER_CLASS: Record<HMBSDomain['key'], string> = {
+  heart: 'bg-rose-400/50',
+  mind: 'bg-blue-400/50',
+  body: 'bg-green-400/50',
+  spirit: 'bg-purple-400/50',
+}
+
+function StrengthBadge({ strength, domainKey }: { strength: string; domainKey: HMBSDomain['key'] }) {
+  if (strength === 'primary') {
+    return <Badge variant={domainKey}>{strength}</Badge>
+  }
+  const tone =
+    strength === 'secondary'
+      ? 'bg-earth-700/30 text-earth-300 ring-earth-600/20'
+      : 'bg-earth-800/30 text-earth-500 ring-earth-700/20'
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset ${tone}`}
+    >
+      {strength}
+    </span>
+  )
+}
 
 export default function HMBSDomainDetail() {
   const { domain: domainKey } = useParams<{ domain: string }>()
-  const navigate = useNavigate()
   const { search } = useLocation()
   usePageMeta({ back: `/hmbs${search}` })
   const domain = domainKey ? getDomainByKey(domainKey) : undefined
@@ -33,7 +67,6 @@ export default function HMBSDomainDetail() {
     return <Navigate to="/hmbs" replace />
   }
 
-  const cssKey = DOMAIN_CSS_MAP[domain.name]
   const findAilmentByName = (name: string) =>
     ailments.find((a) => a.name.toLowerCase() === name.toLowerCase())
 
@@ -83,89 +116,55 @@ export default function HMBSDomainDetail() {
 
       <div className="space-y-6 mt-4 md:mt-0">
         {/* Domain Header */}
-        <div className="glass-panel p-6" style={{ background: domain.gradient }}>
-          <div className="flex items-center gap-4 mb-4">
-            <span className="text-5xl opacity-40">{domain.icon}</span>
-            <div>
-              <Text.Heading className={domain.textColor}>
-                The {domain.name} Domain
-              </Text.Heading>
-              <p className="text-xs text-earth-500 mt-1">{domain.frequency}</p>
-            </div>
-          </div>
-          <p className="text-sm text-earth-300 leading-relaxed">{domain.description}</p>
-          <div
-            className="mt-4 rounded-xl p-3"
-            style={{ background: 'rgba(26, 25, 21, 0.4)', border: '1px solid rgba(255,255,255,0.04)' }}
-          >
-            <Text.SectionLabel>Body Areas</Text.SectionLabel>
-            <p className="text-sm text-earth-300">{domain.bodyAreas}</p>
-          </div>
-        </div>
+        <GlassPanelHeader
+          gradient={domain.gradient}
+          icon={domain.icon}
+          title={`The ${domain.name} Domain`}
+          titleColor={domain.textColor}
+          metadata={<p className="text-xs text-earth-500">{domain.frequency}</p>}
+          description={domain.description}
+        >
+          <DetailFactList columns={1} className="mt-4">
+            <DetailFact label="Body Areas">{domain.bodyAreas}</DetailFact>
+          </DetailFactList>
+        </GlassPanelHeader>
 
         {/* Associated Plants */}
-        <div className="card">
-          <div className="flex items-center justify-between mb-4">
+        <DetailSection
+          title={`${domain.name} Plants`}
+          icon="☘"
+          actions={
             <div className="flex items-center gap-3">
-              <span className="text-xl opacity-50">{'☘'}</span>
-              <Text.SectionTitle as="h3" className="mb-0">
-                {domain.name} Plants
-              </Text.SectionTitle>
               <span className="text-xs text-earth-500">({domainPlants.length})</span>
-            </div>
-            <div className="flex gap-1.5">
-              {['', 'primary', 'secondary', 'tertiary'].map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStrengthFilter(s)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] transition-all ${
-                    strengthFilter === s
-                      ? `${domain.textColor}`
-                      : 'text-earth-500 hover:text-earth-300'
-                  }`}
-                  style={{
-                    background: strengthFilter === s ? 'rgba(255,255,255,0.06)' : 'transparent',
-                    border:
+              <div className="flex gap-1.5" role="group" aria-label="Filter plants by strength">
+                {['', 'primary', 'secondary', 'tertiary'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={strengthFilter === s}
+                    onClick={() => setStrengthFilter(s)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-botanical-400 ${
                       strengthFilter === s
-                        ? '1px solid rgba(255,255,255,0.08)'
-                        : '1px solid transparent',
-                  }}
-                >
-                  {s === '' ? 'All' : STRENGTH_LABELS[s]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {domainPlants.map((p) => (
-              <button
-                key={p.plant_id}
-                onClick={() => navigate(`/plants/${p.plant_id}`)}
-                className="text-left rounded-xl p-3 transition-all duration-200 ease-out-expo group"
-                style={{
-                  background: 'rgba(26, 25, 21, 0.5)',
-                  border: '1px solid rgba(255,255,255,0.04)',
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="min-w-0">
-                    <span className="text-botanical-400 font-medium group-hover:text-botanical-300 transition-colors">
-                      {p.common_name}
-                    </span>
-                    <span className="text-earth-500 text-xs ml-2 italic">{p.latin_name}</span>
-                  </div>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded ring-1 ring-inset ${
-                      p.strength === 'primary'
-                        ? `bg-${domain.color}-500/10 text-${domain.color}-300 ring-${domain.color}-500/20`
-                        : p.strength === 'secondary'
-                          ? 'bg-earth-700/30 text-earth-300 ring-earth-600/20'
-                          : 'bg-earth-800/30 text-earth-500 ring-earth-700/20'
+                        ? `${domain.textColor} bg-white/[0.06] border-white/[0.08]`
+                        : 'text-earth-500 hover:text-earth-300 border-transparent'
                     }`}
                   >
-                    {p.strength}
-                  </span>
-                </div>
+                    {s === '' ? 'All' : STRENGTH_LABELS[s]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          }
+        >
+          <DetailLinkList columns={2}>
+            {domainPlants.map((p) => (
+              <DetailLinkList.Item
+                key={p.plant_id}
+                to={`/plants/${p.plant_id}`}
+                primary={p.common_name}
+                secondary={<span className="italic">{p.latin_name}</span>}
+                trailing={<StrengthBadge strength={p.strength} domainKey={domain.key} />}
+              >
                 {p.reason && (
                   <p className="text-xs text-earth-500 mt-1.5 line-clamp-1">{p.reason}</p>
                 )}
@@ -174,71 +173,61 @@ export default function HMBSDomainDetail() {
                     Part: {p.plant_part_affinity}
                   </span>
                 )}
-              </button>
+              </DetailLinkList.Item>
             ))}
-          </div>
+          </DetailLinkList>
           {domainPlants.length === 0 && (
-            <p className="text-earth-500 text-sm text-center py-4">
-              No plants found for this filter.
-            </p>
+            <EmptyState headline="No plants found for this filter." />
           )}
-        </div>
+        </DetailSection>
 
         {/* Associated Ailments */}
-        <div className="card">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-xl opacity-50">{'⚕'}</span>
-            <Text.SectionTitle as="h3" className="mb-0">
-              {domain.name} Ailments
-            </Text.SectionTitle>
-          </div>
-          <div className="flex flex-wrap gap-3">
+        <DetailSection title={`${domain.name} Ailments`} icon="⚕">
+          <ul role="list" className="list-none flex flex-wrap gap-3">
             {domain.supportAilments.map((name) => {
               const ailment = findAilmentByName(name)
-              return ailment ? (
-                <button
-                  key={name}
-                  onClick={() => navigate(`/ailments/${ailment.id}`)}
-                  className={`badge badge-${cssKey} px-3 py-1.5 cursor-pointer hover:opacity-80 transition-opacity`}
-                >
-                  {name}
-                </button>
-              ) : (
-                <span key={name} className={`badge badge-${cssKey} px-3 py-1.5`}>
-                  {name}
-                </span>
+              return (
+                <li key={name}>
+                  {ailment ? (
+                    <Link
+                      to={`/ailments/${ailment.id}`}
+                      className="inline-block rounded-md hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-botanical-400"
+                    >
+                      <Badge variant={domain.key} className="px-3 py-1.5">
+                        {name}
+                      </Badge>
+                    </Link>
+                  ) : (
+                    <Badge variant={domain.key} className="px-3 py-1.5">
+                      {name}
+                    </Badge>
+                  )}
+                </li>
               )
             })}
-          </div>
-        </div>
+          </ul>
+        </DetailSection>
 
         {/* Sanctuary Rituals */}
-        <div className="card">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-xl opacity-50">{'☸'}</span>
-            <Text.SectionTitle as="h3" className="mb-0">
-              Sanctuary Rituals
-            </Text.SectionTitle>
-          </div>
+        <DetailSection title="Sanctuary Rituals" icon="☸">
           <p className="text-xs text-earth-500 mb-4">
             Practices for the {domain.name} Room in the physical sanctuary
           </p>
-          <div className="space-y-2">
-            {domain.rituals.map((ritual, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-xl p-3"
-                style={{
-                  background: 'rgba(26, 25, 21, 0.4)',
-                  border: '1px solid rgba(255,255,255,0.04)',
-                }}
+          <ol className="list-none space-y-2">
+            {domain.rituals.map((ritual) => (
+              <li
+                key={ritual}
+                className="flex items-center gap-3 rounded-xl p-3 bg-white/[0.03] border border-white/[0.04]"
               >
-                <div className={`w-2 h-2 rounded-full bg-${domain.color}-400/50`} />
+                <span
+                  aria-hidden="true"
+                  className={`w-2 h-2 rounded-full flex-shrink-0 ${RITUAL_MARKER_CLASS[domain.key]}`}
+                />
                 <span className="text-sm text-earth-300">{ritual}</span>
-              </div>
+              </li>
             ))}
-          </div>
-        </div>
+          </ol>
+        </DetailSection>
       </div>
     </div>
   )
