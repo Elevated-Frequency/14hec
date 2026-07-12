@@ -340,7 +340,8 @@ Chips and badges are categorized by *semantic role*, not just color:
 - *Domain* (heart / mind / body / spirit)
 - *Evidence level* (clinical / traditional / ethnobotanical / anecdotal)
 - *Severity* (mild / moderate / severe — for contraindications)
-- *Absorption* (fast / moderate / slow — preparation absorption speed)
+- *Absorption* (very fast / fast / moderate / slow — preparation
+  absorption speed)
 - *Neutral* (a label with no colored role — zodiac modality, seasonal
   themes; `muted` is its receded companion for the de-emphasized tail of
   an ordinal scale)

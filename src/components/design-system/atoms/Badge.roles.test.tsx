@@ -54,9 +54,10 @@ describe('Badge — neutral role (labels, not colored semantics)', () => {
 })
 
 describe('Badge — absorption role (preparation absorption speed)', () => {
-  it('renders the fast/moderate/slow ordinal scale', () => {
+  it('renders the very-fast/fast/moderate/slow ordinal scale', () => {
     render(
       <>
+        <Badge variant="absorption-very-fast">Very Fast (lungs)</Badge>
         <Badge variant="absorption-fast">Fast (sublingual)</Badge>
         <Badge variant="absorption-moderate">Moderate</Badge>
         <Badge variant="absorption-slow">Slow (digestive)</Badge>
@@ -65,6 +66,17 @@ describe('Badge — absorption role (preparation absorption speed)', () => {
     expect(screen.getByText('Fast (sublingual)').className).toContain('green-500')
     expect(screen.getByText('Moderate').className).toContain('amber-500')
     expect(screen.getByText('Slow (digestive)').className).toContain('earth-700')
+  })
+
+  it('renders very fast brighter than fast — two green tiers, ordered', () => {
+    render(
+      <>
+        <Badge variant="absorption-very-fast">Very Fast (lungs)</Badge>
+        <Badge variant="absorption-fast">Fast (sublingual)</Badge>
+      </>,
+    )
+    expect(screen.getByText('Very Fast (lungs)').className).toContain('text-green-300')
+    expect(screen.getByText('Fast (sublingual)').className).toContain('text-green-400')
   })
 })
 

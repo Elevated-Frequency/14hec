@@ -38,9 +38,12 @@ Design review outcome (2026-07-12):
   (secondary → neutral, tertiary → muted), PreparationDetail + PreparationList
   AbsorptionBadge.
 - Deliberate visual unifications: seasonal theme pills earth-800/40 → /50; HMBS
-  secondary earth-700/30 → neutral's earth-800/50; the list's Very Fast / Fast
-  two-tier green and 10px size collapse onto the single absorption-fast at
-  standard badge size.
+  secondary earth-700/30 → neutral's earth-800/50; the list's 10px chip size
+  moves to the standard badge size.
+- Amendment (human review): the list's Very Fast / Fast two-tier green was
+  initially collapsed into one absorption-fast — restored as a proper
+  `absorption-very-fast` role (brighter green) so the lungs-vs-sublingual
+  ordinal detail survives.
 - Catalog documents Neutral (with the "earned fallback" rule) and Absorption;
   README Rule #7 lists both roles.
 

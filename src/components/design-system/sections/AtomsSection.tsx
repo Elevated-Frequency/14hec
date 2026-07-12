@@ -268,10 +268,12 @@ export default function AtomsSection() {
             <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
               An ordinal scale (<code>absorption-fast</code>). The data
               values are free text ("Very Fast (lungs)"), so call sites
-              bucket into fast / moderate / slow before picking the
-              variant.
+              bucket into very-fast / fast / moderate / slow before
+              picking the variant. The two green tiers keep the
+              lungs-vs-sublingual distinction readable in tables.
             </p>
             <div className="flex flex-wrap gap-2">
+              <Badge variant="absorption-very-fast">Very Fast (lungs)</Badge>
               <Badge variant="absorption-fast">Fast (sublingual)</Badge>
               <Badge variant="absorption-moderate">Moderate</Badge>
               <Badge variant="absorption-slow">Slow (digestive)</Badge>

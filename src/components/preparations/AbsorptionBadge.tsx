@@ -6,8 +6,10 @@ import Badge, { type BadgeVariant } from '@/components/design-system/atoms/Badge
  * before picking the variant. Shared by the preparation list and detail.
  */
 export function absorptionVariant(speed: string): BadgeVariant {
-  if (speed.includes('Fast')) return 'absorption-fast'
-  if (speed.includes('Moderate')) return 'absorption-moderate'
+  const lc = speed.toLowerCase()
+  if (lc.includes('very fast')) return 'absorption-very-fast'
+  if (lc.includes('fast')) return 'absorption-fast'
+  if (lc.includes('moderate')) return 'absorption-moderate'
   return 'absorption-slow'
 }
 

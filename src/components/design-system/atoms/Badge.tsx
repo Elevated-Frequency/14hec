@@ -26,8 +26,8 @@ import type { ReactNode } from 'react'
  *   neutral only after confirming no semantic role fits.
  * - Absorption — how fast a preparation method absorbs. Prefixed
  *   (`absorption-fast`); the data values are free text ("Very Fast
- *   (lungs)"), so call sites bucket into fast / moderate / slow before
- *   picking the variant.
+ *   (lungs)"), so call sites bucket into very-fast / fast / moderate /
+ *   slow before picking the variant.
  */
 export type BadgeVariant =
   | 'conventional'
@@ -64,6 +64,7 @@ export type BadgeVariant =
   | 'correspondence-clinical'
   | 'neutral'
   | 'muted'
+  | 'absorption-very-fast'
   | 'absorption-fast'
   | 'absorption-moderate'
   | 'absorption-slow'
@@ -123,8 +124,10 @@ const variantClass: Record<BadgeVariant, string> = {
   // Neutral
   neutral: 'bg-earth-800/50 text-earth-300 ring-earth-600/20',
   muted: 'bg-earth-800/30 text-earth-500 ring-earth-700/20',
-  // Absorption
-  'absorption-fast': 'bg-green-500/10 text-green-300 ring-green-500/20',
+  // Absorption — two green tiers at the top: very fast reads brighter
+  // than fast so the lungs/sublingual distinction survives in tables.
+  'absorption-very-fast': 'bg-green-500/10 text-green-300 ring-green-500/20',
+  'absorption-fast': 'bg-green-500/8 text-green-400 ring-green-500/15',
   'absorption-moderate': 'bg-amber-500/10 text-amber-300 ring-amber-500/20',
   'absorption-slow': 'bg-earth-700/20 text-earth-400 ring-earth-600/20',
 }
