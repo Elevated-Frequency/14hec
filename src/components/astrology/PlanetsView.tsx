@@ -2,7 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMatch, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Plant, PlanetData } from '@/types'
-import Text from '@/components/design-system/atoms/Text'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
+import Type from '@/components/design-system/atoms/Type'
+import DetailFact, {
+  DetailFactList,
+} from '@/components/design-system/components/DetailFact'
+import DetailLinkList from '@/components/design-system/components/DetailLinkList'
+import EmptyState from '@/components/design-system/components/EmptyState'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
@@ -10,8 +16,6 @@ import { allPlanets, type PlanetVisual } from '@/components/design-system/compon
 import {
   ASTROLOGY_LIST_WIDTH,
   ASTROLOGY_TOP_INSET,
-  AssociatedPlants,
-  DetailFact,
   slug,
 } from './AstrologyShared'
 
@@ -114,14 +118,20 @@ export function PlanetDetailView() {
 
   if (planetSlug && planets.length > 0 && target === undefined) {
     return (
-      <div className="p-6 text-earth-500 text-sm">
-        Planet &ldquo;{planetSlug}&rdquo; not found.
-      </div>
+      <EmptyState icon="☉" headline={<>Planet &ldquo;{planetSlug}&rdquo; not found</>}>
+        Choose a planet from the list.
+      </EmptyState>
     )
   }
 
   if (!detail) {
-    return <div className="p-6 text-earth-500 text-sm">Loading…</div>
+    return (
+      <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
+        <Skeleton className="h-12 w-56 mb-5" />
+        <Skeleton className="h-28 w-full rounded-xl mb-5" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+      </div>
+    )
   }
 
   return (
@@ -129,24 +139,40 @@ export function PlanetDetailView() {
       <div className="flex items-center gap-4 mb-5">
         <span className="text-5xl">{detail.symbol}</span>
         <div>
-          <Text.PageTitle as="h2">{detail.name}</Text.PageTitle>
-          <p className="text-sm text-earth-500">{detail.associated_signs}</p>
+          <Type.PageTitle as="h2">{detail.name}</Type.PageTitle>
+          <Type.Caption as="p" className="mt-0.5">
+            {detail.associated_signs}
+          </Type.Caption>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-5">
+      <DetailFactList columns={2} className="mb-5">
         <DetailFact label="Body Systems">{detail.body_systems}</DetailFact>
         <DetailFact label="Energetic Quality">
           {detail.energetic_quality}
         </DetailFact>
-      </div>
+      </DetailFactList>
 
-      <p className="text-sm text-earth-400 mb-5 leading-relaxed">
-        {detail.description}
-      </p>
+      <Type.Body className="mb-5">{detail.description}</Type.Body>
 
       {detail.plants && detail.plants.length > 0 && (
-        <AssociatedPlants plants={detail.plants} />
+        <section aria-label="Associated Plants">
+          <Type.SectionLabel as="h3" className="mb-2">
+            Associated Plants
+          </Type.SectionLabel>
+          <DetailLinkList>
+            {detail.plants.map((plant) => (
+              <DetailLinkList.Item
+                key={plant.id}
+                to={`/plants/${plant.id}`}
+                primary={plant.common_name}
+                secondary={
+                  <Type.Branded.Latin>{plant.latin_name}</Type.Branded.Latin>
+                }
+              />
+            ))}
+          </DetailLinkList>
+        </section>
       )}
     </article>
   )

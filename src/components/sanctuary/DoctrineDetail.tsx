@@ -3,7 +3,9 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { PlantTeachingWithPlant } from '@/types'
 import Button from '@/components/design-system/atoms/Button'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
 import Type from '@/components/design-system/atoms/Type'
+import EmptyState from '@/components/design-system/components/EmptyState'
 import Notice from '@/components/design-system/components/Notice'
 
 export type TeachingDomain = 'energetic' | 'mental' | 'physical' | 'spiritual'
@@ -78,7 +80,10 @@ function getTeachingText(
 export default function DoctrineDetail() {
   const { plantId } = useParams<{ plantId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [teaching, setTeaching] = useState<PlantTeachingWithPlant | null>(null)
+  // undefined = still loading, null = fetched but no teaching for this plant.
+  const [teaching, setTeaching] = useState<
+    PlantTeachingWithPlant | null | undefined
+  >(undefined)
 
   const domainParam = searchParams.get('domain')
   const activeDomain: TeachingDomain = isDomain(domainParam)
@@ -109,13 +114,21 @@ export default function DoctrineDetail() {
     }
   }, [plantId])
 
-  if (!teaching) {
+  if (teaching === undefined) {
     return (
-      <div className="p-8 lg:pl-2">
-        <div className="skeleton h-12 w-72 mb-4" />
-        <div className="skeleton h-24 w-full rounded-2xl mb-4" />
-        <div className="skeleton h-48 w-full rounded-2xl" />
+      <div role="status" aria-label="Loading" className="p-8 lg:pl-2">
+        <Skeleton className="h-12 w-72 mb-4" />
+        <Skeleton className="h-24 w-full rounded-2xl mb-4" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
       </div>
+    )
+  }
+
+  if (teaching === null) {
+    return (
+      <EmptyState icon="✦" headline="Teaching not found">
+        Select a plant teaching from the list.
+      </EmptyState>
     )
   }
 
