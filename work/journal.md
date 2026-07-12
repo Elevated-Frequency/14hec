@@ -1,0 +1,24 @@
+# Work Journal
+
+## Next ticket numbers
+
+- RSRCH: 1
+- DSGN: 2
+- ARCH: 1
+- FEAT: 1
+- IMPRV: 2
+- MAINT: 2
+- A11Y: 1
+- RFCTR: 2
+- BUG: 1
+
+## Log
+
+- 2026-07-12:10:01:09 — DSGN-001 — done: all 14 detail views on the canonical detail family; 446 tests green; follow-ups RFCTR-001, MAINT-001, IMPRV-001 filed
+- 2026-07-12:10:01:09 — IMPRV-001 — defined: neutral badge role for uncolored chips
+- 2026-07-12:10:01:09 — MAINT-001 — defined: delete dead AstrologyShared detail helpers
+- 2026-07-12:10:01:09 — RFCTR-001 — defined: journal and collections detail modes onto detail family
+- 2026-07-12:09:46:31 — DSGN-001 — detail family built + catalog documented + 8 full-page views migrated (34bfbfb…05b7371); outlet-pane and form-results batches underway
+- 2026-07-12:09:17:32 — DSGN-001 — started
+- 2026-07-12:09:07:17 — DSGN-001 — rescoped: expanded to all 14 feature detail views, incl. Natal Chart and Cross-Reference post-submit results
+- 2026-07-12:08:44:16 — DSGN-001 — defined: canonical detail-view layout components in design system
