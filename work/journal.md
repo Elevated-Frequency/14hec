@@ -14,6 +14,7 @@
 
 ## Log
 
+- 2026-07-12:14:41:06 — IMPRV-001 — amended: absorption-very-fast tier restored per review; bucketing made case-insensitive
 - 2026-07-12:14:37:08 — IMPRV-001 — done: Badge.Neutral/Badge.Muted + absorption scale; five local chip spans replaced, catalog + Rule #7 updated
 - 2026-07-12:14:29:57 — IMPRV-001 — started
 - 2026-07-12:14:13:07 — ARCH-001 — done: Resource<T> model + useResource/useSubmission/ResourceBoundary/ErrorState; 14 call sites migrated, error leg now recoverable
