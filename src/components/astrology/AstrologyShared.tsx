@@ -4,7 +4,7 @@ import DetailLinkList from '@/components/design-system/components/DetailLinkList
 
 // PlanetTile reserves a 180px icon slot, so the list column needs a
 // floor wide enough to keep the text from getting squeezed.
-export const ASTROLOGY_LIST_WIDTH = 'lg:min-w-[400px]'
+export const SIDEBAR_WIDTH_CLASS = 'lg:min-w-[400px]'
 
 // Matches the rendered height of AstrologyShell's overlay header
 // (pt-6 + Display heading + mt-1 + text-base subtext + pb-4 ≈ 104px).

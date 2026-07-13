@@ -16,7 +16,7 @@ import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListD
 import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import {
-  ASTROLOGY_LIST_WIDTH,
+  SIDEBAR_WIDTH_CLASS,
   ASTROLOGY_TOP_INSET,
   AssociatedPlants,
   slug,
@@ -76,7 +76,7 @@ export default function SignsView() {
           message="Select a zodiac sign to view its correspondences."
         />
       }
-      sidebarWidthClass={ASTROLOGY_LIST_WIDTH}
+      sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
       topInset={ASTROLOGY_TOP_INSET}
     />
   )

@@ -15,7 +15,7 @@ import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatL
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import { allPlanets, type PlanetVisual } from '@/components/design-system/components/planet/planetConfig'
 import {
-  ASTROLOGY_LIST_WIDTH,
+  SIDEBAR_WIDTH_CLASS,
   ASTROLOGY_TOP_INSET,
   AssociatedPlants,
   slug,
@@ -82,7 +82,7 @@ export default function PlanetsView() {
           message="Select a planet to view its correspondences."
         />
       }
-      sidebarWidthClass={ASTROLOGY_LIST_WIDTH}
+      sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
       topInset={ASTROLOGY_TOP_INSET}
     />
   )
