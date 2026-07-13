@@ -37,7 +37,7 @@ const EMPTY_DATASET: CrossRefDataset = {
   plantPlanet: [],
 }
 
-async function runCrossReference(
+async function getCrossRefResultSet(
   selections: CrossRefSelections,
 ): Promise<CrossRefResultSet> {
   const params: Record<string, string | number> = {}
@@ -67,7 +67,7 @@ export default function CrossReference() {
   const [dataset, setDataset] = useState<CrossRefDataset>(EMPTY_DATASET)
 
   const [selections, setSelections] = useState<CrossRefSelections>(EMPTY_SELECTIONS)
-  const search = useSubmission(runCrossReference)
+  const search = useSubmission(getCrossRefResultSet)
 
   useEffect(() => {
     Promise.all([
