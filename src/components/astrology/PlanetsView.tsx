@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMatch, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Plant, PlanetData } from '@/types'
-import Text from '@/components/design-system/atoms/Text'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
+import Type from '@/components/design-system/atoms/Type'
+import DetailFact, {
+  DetailFactList,
+} from '@/components/design-system/components/DetailFact'
+import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
@@ -11,7 +18,6 @@ import {
   ASTROLOGY_LIST_WIDTH,
   ASTROLOGY_TOP_INSET,
   AssociatedPlants,
-  DetailFact,
   slug,
 } from './AstrologyShared'
 
@@ -86,68 +92,58 @@ type PlanetFullDetail = PlanetData & { plants?: Plant[] }
 
 export function PlanetDetailView() {
   const { slug: planetSlug } = useParams<{ slug: string }>()
-  const [planets, setPlanets] = useState<PlanetData[]>([])
-  const [detail, setDetail] = useState<PlanetFullDetail | null>(null)
+  const { resource, retry } = useResource(async () => {
+    const planets = await api.getPlanets()
+    const target = planets.find((p) => slug(p.name) === planetSlug?.toLowerCase())
+    if (target === undefined) return null
+    return api.getPlanetById(target.id)
+  }, [planetSlug])
 
-  useEffect(() => {
-    api.getPlanets().then(setPlanets)
-  }, [])
-
-  const target = useMemo(
-    () => planets.find((p) => slug(p.name) === planetSlug?.toLowerCase()),
-    [planets, planetSlug],
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
+          <Skeleton className="h-12 w-56 mb-5" />
+          <Skeleton className="h-28 w-full rounded-xl mb-5" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+      }
+      missing={
+        <EmptyState icon="☉" headline={<>Planet &ldquo;{planetSlug}&rdquo; not found</>}>
+          Choose a planet from the list.
+        </EmptyState>
+      }
+      onRetry={retry}
+    >
+      {(detail) => <PlanetRecord detail={detail} />}
+    </ResourceBoundary>
   )
+}
 
-  useEffect(() => {
-    if (target === undefined) {
-      setDetail(null)
-      return
-    }
-    let cancelled = false
-    api.getPlanetById(target.id).then((d) => {
-      if (!cancelled) setDetail(d)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [target])
-
-  if (planetSlug && planets.length > 0 && target === undefined) {
-    return (
-      <div className="p-6 text-earth-500 text-sm">
-        Planet &ldquo;{planetSlug}&rdquo; not found.
-      </div>
-    )
-  }
-
-  if (!detail) {
-    return <div className="p-6 text-earth-500 text-sm">Loading…</div>
-  }
-
+function PlanetRecord({ detail }: { detail: PlanetFullDetail }) {
   return (
     <article className="p-6 animate-fade-in">
       <div className="flex items-center gap-4 mb-5">
         <span className="text-5xl">{detail.symbol}</span>
         <div>
-          <Text.PageTitle as="h2">{detail.name}</Text.PageTitle>
-          <p className="text-sm text-earth-500">{detail.associated_signs}</p>
+          <Type.PageTitle as="h2">{detail.name}</Type.PageTitle>
+          <Type.Caption as="p" className="mt-0.5">
+            {detail.associated_signs}
+          </Type.Caption>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-5">
+      <DetailFactList columns={2} className="mb-5">
         <DetailFact label="Body Systems">{detail.body_systems}</DetailFact>
         <DetailFact label="Energetic Quality">
           {detail.energetic_quality}
         </DetailFact>
-      </div>
+      </DetailFactList>
 
-      <p className="text-sm text-earth-400 mb-5 leading-relaxed">
-        {detail.description}
-      </p>
+      <Type.Body className="mb-5">{detail.description}</Type.Body>
 
-      {detail.plants && detail.plants.length > 0 && (
-        <AssociatedPlants plants={detail.plants} />
-      )}
+      <AssociatedPlants plants={detail.plants ?? []} />
     </article>
   )
 }

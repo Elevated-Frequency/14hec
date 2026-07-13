@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { api } from '@/data/api'
-import type { ZodiacSign, Plant } from '../../types'
+import type { ZodiacSign } from '../../types'
 import Button from '@/components/design-system/atoms/Button'
-import Text from '@/components/design-system/atoms/Text'
+import Type from '@/components/design-system/atoms/Type'
 import Select, { type SelectOption } from '@/components/design-system/atoms/Select'
 import {
   computeAvailableSigns,
@@ -13,26 +12,39 @@ import {
   type NatalSelections,
 } from './natal-engine'
 import { computePlacements } from './natal-chart-calc'
+import { useSubmission } from '@/components/design-system/hooks/useSubmission'
+import NatalChartResults, {
+  type NatalRole,
+  type PersonalizedResult,
+} from './NatalChartResults'
 
-interface PersonalizedResult {
-  sign: ZodiacSign
-  role: 'Sun' | 'Moon' | 'Rising'
-  plants: (Plant & { association_notes?: string })[]
+const ROLE_CONFIG: Record<NatalRole, { color: string; icon: string; label: string }> = {
+  Sun: { color: 'text-amber-400', icon: '☉', label: 'Sun Sign (Vitality)' },
+  Moon: { color: 'text-blue-300', icon: '☽', label: 'Moon Sign (Emotions)' },
+  Rising: { color: 'text-rose-300', icon: '↑', label: 'Rising Sign (Body)' },
 }
 
-const ROLE_CONFIG = {
-  Sun: { color: 'text-amber-400', icon: '☉', label: 'Sun Sign (Vitality)', gradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(16, 15, 12, 0.85))' },
-  Moon: { color: 'text-blue-300', icon: '☽', label: 'Moon Sign (Emotions)', gradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(16, 15, 12, 0.85))' },
-  Rising: { color: 'text-rose-300', icon: '↑', label: 'Rising Sign (Body)', gradient: 'linear-gradient(135deg, rgba(244, 63, 94, 0.08), rgba(16, 15, 12, 0.85))' },
-} as const
-
-const ROLE_DESCRIPTIONS = {
-  Sun: 'Core vitality, life force, and constitutional strength. Sun-aligned plants support your fundamental health pattern.',
-  Moon: 'Emotional body, rhythms, and nurturing needs. Moon-aligned plants support your emotional and cyclical health.',
-  Rising: 'Physical body, outward expression, and first impressions. Rising-aligned plants support your physical vessel and how you interface with the world.',
-} as const
-
 const EMPTY_DATASET: NatalDataset = { signsWithPlants: new Set() }
+
+async function generatePlantMap(
+  placements: NatalSelections,
+): Promise<PersonalizedResult[]> {
+  const roles: { signId: number | null; role: NatalRole }[] = [
+    { signId: placements.sun, role: 'Sun' },
+    { signId: placements.moon, role: 'Moon' },
+    { signId: placements.rising, role: 'Rising' },
+  ]
+
+  const results: PersonalizedResult[] = []
+  for (const { signId, role } of roles) {
+    if (signId === null) continue
+    const detail = await api.getZodiacSignById(signId)
+    if (detail) {
+      results.push({ sign: detail, role, plants: detail.plants ?? [] })
+    }
+  }
+  return results
+}
 
 type InputMode = 'birth-data' | 'manual'
 
@@ -47,12 +59,10 @@ const inputClass =
   'transition-colors duration-150'
 
 export default function NatalInput() {
-  const navigate = useNavigate()
   const [signs, setSigns] = useState<ZodiacSign[]>([])
   const [dataset, setDataset] = useState<NatalDataset>(EMPTY_DATASET)
   const [selections, setSelections] = useState<NatalSelections>(EMPTY_SELECTIONS)
-  const [results, setResults] = useState<PersonalizedResult[]>([])
-  const [hasSearched, setHasSearched] = useState(false)
+  const plantMap = useSubmission(generatePlantMap)
 
   const [mode, setMode] = useState<InputMode>('birth-data')
   const [birthDate, setBirthDate] = useState('')
@@ -118,7 +128,7 @@ export default function NatalInput() {
     return computePlacements(date, lat, lng)
   }
 
-  const generateMap = async () => {
+  const generateMap = () => {
     let placements = selections
 
     if (mode === 'birth-data') {
@@ -128,33 +138,12 @@ export default function NatalInput() {
       setSelections(computed)
     }
 
-    const roles: { signId: number | null; role: 'Sun' | 'Moon' | 'Rising' }[] = [
-      { signId: placements.sun, role: 'Sun' },
-      { signId: placements.moon, role: 'Moon' },
-      { signId: placements.rising, role: 'Rising' },
-    ]
-
-    const newResults: PersonalizedResult[] = []
-    for (const { signId, role } of roles) {
-      if (signId === null) continue
-      const detail = await api.getZodiacSignById(signId)
-      if (detail) {
-        newResults.push({
-          sign: detail,
-          role,
-          plants: (detail as any).plants || [],
-        })
-      }
-    }
-
-    setResults(newResults)
-    setHasSearched(true)
+    void plantMap.submit(placements)
   }
 
   const clearAll = () => {
     setSelections(EMPTY_SELECTIONS)
-    setResults([])
-    setHasSearched(false)
+    plantMap.reset()
     setCalcError(null)
   }
 
@@ -177,7 +166,7 @@ export default function NatalInput() {
       <aside className="shrink-0 border-b border-white/5 lg:w-[30%] lg:max-w-[360px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="p-4 md:p-6 space-y-5">
           <div>
-            <Text.PageTitle>Astro-Botanical Chart</Text.PageTitle>
+            <Type.PageTitle>Astro-Botanical Chart</Type.PageTitle>
             <p className="text-sm text-earth-500 mt-1">
               Generate a personalized plant map from your natal placements
             </p>
@@ -220,31 +209,29 @@ export default function NatalInput() {
                 location.
               </p>
 
-              <div>
-                <Text.SectionLabel as="label" className="block mb-1.5">
+              <label className="block">
+                <Type.SectionLabel as="span" className="block mb-1.5">
                   Birth Date
-                </Text.SectionLabel>
+                </Type.SectionLabel>
                 <input
                   type="date"
-                  aria-label="Birth date"
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
                   className={inputClass}
                 />
-              </div>
+              </label>
 
-              <div>
-                <Text.SectionLabel as="label" className="block mb-1.5">
+              <label className="block">
+                <Type.SectionLabel as="span" className="block mb-1.5">
                   Birth Time
-                </Text.SectionLabel>
+                </Type.SectionLabel>
                 <input
                   type="time"
-                  aria-label="Birth time"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
                   className={inputClass}
                 />
-              </div>
+              </label>
 
               <p className="text-xs text-earth-600 leading-relaxed">
                 To find your birth coordinates, drop a pin on your birthplace
@@ -252,13 +239,12 @@ export default function NatalInput() {
                 info card or the URL.
               </p>
 
-              <div>
-                <Text.SectionLabel as="label" className="block mb-1.5">
+              <label className="block">
+                <Type.SectionLabel as="span" className="block mb-1.5">
                   Latitude
-                </Text.SectionLabel>
+                </Type.SectionLabel>
                 <input
                   type="number"
-                  aria-label="Birth latitude"
                   placeholder="e.g. 40.71"
                   value={latitude}
                   onChange={(e) => setLatitude(e.target.value)}
@@ -267,15 +253,14 @@ export default function NatalInput() {
                   max={90}
                   className={inputClass}
                 />
-              </div>
+              </label>
 
-              <div>
-                <Text.SectionLabel as="label" className="block mb-1.5">
+              <label className="block">
+                <Type.SectionLabel as="span" className="block mb-1.5">
                   Longitude
-                </Text.SectionLabel>
+                </Type.SectionLabel>
                 <input
                   type="number"
-                  aria-label="Birth longitude"
                   placeholder="e.g. -74.01"
                   value={longitude}
                   onChange={(e) => setLongitude(e.target.value)}
@@ -284,7 +269,7 @@ export default function NatalInput() {
                   max={180}
                   className={inputClass}
                 />
-              </div>
+              </label>
 
               {calcError && (
                 <p className="text-xs text-red-400" role="alert">
@@ -299,10 +284,16 @@ export default function NatalInput() {
                 const config = ROLE_CONFIG[role]
                 return (
                   <div key={key}>
-                    <Text.SectionLabel as="label" className={`block mb-1.5 ${config.color}`}>
-                      <span className="mr-1">{config.icon}</span>
-                      {config.label}
-                    </Text.SectionLabel>
+                    {/* The tint lives on an inner span so SectionLabel's
+                        baked earth-300 can't contest it by stylesheet order. */}
+                    <Type.SectionLabel as="label" className="block mb-1.5">
+                      <span className={config.color}>
+                        <span className="mr-1" aria-hidden="true">
+                          {config.icon}
+                        </span>
+                        {config.label}
+                      </span>
+                    </Type.SectionLabel>
                     <Select
                       fullWidth
                       label={config.label}
@@ -330,150 +321,7 @@ export default function NatalInput() {
       {/* Results panel */}
       <section className="min-w-0 flex-1 overflow-y-auto">
         <div className="p-4 md:p-6">
-          {hasSearched && results.length > 0 && (
-            <div className="space-y-5 animate-fade-in-up">
-              {results.map((result) => {
-                const config = ROLE_CONFIG[result.role]
-                return (
-                  <div
-                    key={result.role}
-                    className="card-glow-celestial animate-fade-in"
-                    style={{ background: config.gradient }}
-                  >
-                    <div className="flex items-center gap-4 mb-4">
-                      <span className="text-4xl">{result.sign.symbol}</span>
-                      <div>
-                        <Text.Subheading>
-                          {config.icon} {result.role} in {result.sign.name}
-                        </Text.Subheading>
-                        <div className="flex gap-2 mt-1.5">
-                          <span className={`badge badge-${result.sign.element}`}>
-                            {result.sign.element}
-                          </span>
-                          <span className="badge bg-earth-800/50 text-earth-300 ring-1 ring-inset ring-earth-600/20">
-                            {result.sign.modality}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-earth-500 mb-4 italic leading-relaxed">
-                      {ROLE_DESCRIPTIONS[result.role]}
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-3 mb-4">
-                      <div
-                        className="rounded-xl p-3"
-                        style={{
-                          background: 'rgba(36, 34, 30, 0.5)',
-                          border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }}
-                      >
-                        <Text.SectionLabel>Body Areas</Text.SectionLabel>
-                        <div className="text-sm text-earth-300">
-                          {result.sign.body_parts_ruled}
-                        </div>
-                      </div>
-                      <div
-                        className="rounded-xl p-3"
-                        style={{
-                          background: 'rgba(36, 34, 30, 0.5)',
-                          border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }}
-                      >
-                        <Text.SectionLabel>Ruling Planet</Text.SectionLabel>
-                        <div className="text-sm text-earth-300">
-                          {result.sign.ruling_planet_symbol}{' '}
-                          {result.sign.ruling_planet_name}
-                        </div>
-                      </div>
-                    </div>
-
-                    {result.plants.length > 0 ? (
-                      <div>
-                        <Text.SectionLabel className="mb-2">
-                          Aligned Plants
-                        </Text.SectionLabel>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {result.plants.map((plant: any) => (
-                            <button
-                              key={plant.id}
-                              onClick={() => navigate(`/plants/${plant.id}`)}
-                              className="text-left rounded-xl p-3 transition-all duration-200 ease-out-expo group hover:bg-earth-800/60"
-                              style={{
-                                background: 'rgba(36, 34, 30, 0.4)',
-                                border: '1px solid rgba(255, 255, 255, 0.05)',
-                              }}
-                            >
-                              <span className="text-botanical-400 font-medium group-hover:text-botanical-300 transition-colors">
-                                {plant.common_name}
-                              </span>
-                              <span className="text-earth-500 text-xs ml-2 italic">
-                                {plant.latin_name}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-earth-600 text-sm">
-                        No plants directly associated with this sign in the
-                        current database.
-                      </p>
-                    )}
-                  </div>
-                )
-              })}
-
-              {/* Synthesis */}
-              <div className="card-glow-celestial">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-xl opacity-50">{'✦'}</span>
-                  <Text.Subheading className="text-celestial-300">
-                    Chart Synthesis
-                  </Text.Subheading>
-                </div>
-                <p className="text-sm text-earth-400 leading-relaxed">
-                  Your unique combination of placements suggests attention to the
-                  body systems governed by your signs. Focus on plants that
-                  bridge these areas for holistic support. Use the Cross-Reference
-                  engine to find specific remedies for ailments related to your
-                  chart placements.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  {results.map((r) => (
-                    <div
-                      key={r.role}
-                      className="rounded-xl px-3 py-2"
-                      style={{
-                        background: 'rgba(36, 34, 30, 0.5)',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
-                      }}
-                    >
-                      <span className="text-xs text-earth-500">{r.role}:</span>
-                      <span className="text-xs text-earth-300 ml-1">
-                        {r.sign.body_parts_ruled}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {hasSearched && results.length === 0 && (
-            <div className="text-center py-16 text-earth-500">
-              <div className="text-4xl mb-3 opacity-20">{'⭐'}</div>
-              Select at least one placement to generate your plant map.
-            </div>
-          )}
-
-          {!hasSearched && (
-            <div className="text-center py-16 text-earth-500">
-              <div className="text-4xl mb-3 opacity-20">{'✦'}</div>
-              Choose your placements and generate a personalized plant map.
-            </div>
-          )}
+          <NatalChartResults resource={plantMap.resource} onRetry={plantMap.retry} />
         </div>
       </section>
     </div>

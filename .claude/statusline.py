@@ -127,25 +127,18 @@ def read_oauth_account():
 
     The CLI keeps its OAuth profile in `~/.claude.json` under `oauthAccount`.
     We pull the email and shorten the verbose `organizationType` (e.g.
-    `claude_max`) to a tiny plan tag (`max`). When no OAuth profile exists
-    but `ANTHROPIC_API_KEY` is set (e.g. inside a Docker container that
-    authenticates via env var instead of `claude login`), we fall back to
-    `(None, 'api-key')` so the user still sees *something* identifying the
-    auth method. Returns (None, None) if neither is available.
+    `claude_max`) to a tiny plan tag (`max`). Returns (None, None) if the
+    file or fields are missing.
     """
     try:
         with open(OAUTH_ACCOUNT_FILE) as f:
             account = json.load(f).get('oauthAccount') or {}
     except Exception:
-        account = {}
+        return None, None
     email = account.get('emailAddress')
     org_type = account.get('organizationType') or ''
     plan_tag = org_type.removeprefix('claude_') or None
-    if email or plan_tag:
-        return email, plan_tag
-    if os.environ.get('ANTHROPIC_API_KEY'):
-        return None, 'api-key'
-    return None, None
+    return email, plan_tag
 
 
 def read_activity_state():
@@ -333,12 +326,9 @@ def compose_line_one(model, directory, branch, account=None):
     """Build the top line: `email·plan  [Model]  dir/subdir  🌿 branch`."""
     email, plan_tag = account or (None, None)
     parts = []
-    if email or plan_tag:
-        if email and plan_tag:
-            identity = f"{email}·{plan_tag}"
-        else:
-            identity = email or plan_tag
-        parts.append(identity)
+    if email:
+        tag = f"·{plan_tag}" if plan_tag else ''
+        parts.append(f"{email}{tag}")
     parts.append(f"{CYAN}[{model}]{RESET}  {directory}")
     line = '  '.join(parts)
     if branch:

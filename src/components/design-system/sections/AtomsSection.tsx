@@ -1,9 +1,33 @@
 import type { ComponentType } from 'react'
 import { Section, Subsection } from '../primitives'
 import Button from '../atoms/Button'
-import Badge from '../atoms/Badge'
+import Badge, { type BadgeVariant } from '../atoms/Badge'
+import Skeleton from '../atoms/Skeleton'
 import { Icon, type IconProps } from '../atoms/Icon'
 import { ZodiacSymbol } from '../atoms/ZodiacSymbol'
+
+// Data-driven badge roles: the keys mirror the seed-data values, so call
+// sites build the variant from the record (e.g. `severity-${ci.severity}`).
+const bodySystemCategoryVariants: BadgeVariant[] = [
+  'organ',
+  'system',
+  'tissue',
+  'gland',
+  'structure',
+]
+const relevanceVariants: BadgeVariant[] = [
+  'relevance-primary',
+  'relevance-secondary',
+  'relevance-associated',
+]
+const correspondenceVariants: BadgeVariant[] = [
+  'correspondence-doctrine_of_signatures',
+  'correspondence-traditional_herbalism',
+  'correspondence-nutritional',
+  'correspondence-tcm',
+  'correspondence-ayurvedic',
+  'correspondence-clinical',
+]
 
 type IconEntry = { name: string; component: ComponentType<IconProps> }
 type IconGroup = { label: string; entries: IconEntry[] }
@@ -179,6 +203,129 @@ export default function AtomsSection() {
               <Badge.Anecdotal>anecdotal</Badge.Anecdotal>
             </div>
           </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Severity — contraindications
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              Keys are prefixed (<code>severity-high</code>) so a
+              contraindication row can build its variant from the record:{' '}
+              <code>{'<Badge variant={`severity-${ci.severity}`}>'}</code>.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge.SeverityHigh>high</Badge.SeverityHigh>
+              <Badge.SeverityModerate>moderate</Badge.SeverityModerate>
+              <Badge.SeverityLow>low</Badge.SeverityLow>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Body-system category
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {bodySystemCategoryVariants.map((variant) => (
+                <Badge key={variant} variant={variant}>
+                  {variant}
+                </Badge>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Relevance — ailment-to-body-system strength
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {relevanceVariants.map((variant) => (
+                <Badge key={variant} variant={variant}>
+                  {variant.replace('relevance-', '')}
+                </Badge>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Neutral — labels without a colored role
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              For chips whose meaning is "label", not a semantic role:
+              zodiac modality, seasonal themes. Pick neutral only after
+              confirming no role above fits — it is the earned fallback,
+              not the easy default. <code>muted</code> is its receded
+              companion for the de-emphasized tail of an ordinal scale
+              (an HMBS <em>tertiary</em> next to a neutral{' '}
+              <em>secondary</em>).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge.Neutral>cardinal</Badge.Neutral>
+              <Badge.Neutral>renewal</Badge.Neutral>
+              <Badge.Muted>tertiary</Badge.Muted>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Absorption — preparation absorption speed
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              An ordinal scale (<code>absorption-fast</code>). The data
+              values are free text ("Very Fast (lungs)"), so call sites
+              bucket into very-fast / fast / moderate / slow before
+              picking the variant. The two green tiers keep the
+              lungs-vs-sublingual distinction readable in tables.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="absorption-very-fast">Very Fast (lungs)</Badge>
+              <Badge variant="absorption-fast">Fast (sublingual)</Badge>
+              <Badge variant="absorption-moderate">Moderate</Badge>
+              <Badge variant="absorption-slow">Slow (digestive)</Badge>
+            </div>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+              Correspondence — tradition behind a plant/food pairing
+            </div>
+            <p className="text-earth-500 text-[11px] font-system mb-2 leading-relaxed">
+              Keyed by the underscore data values
+              (<code>correspondence-tcm</code>). Note{' '}
+              <code>correspondence-clinical</code> (blue) is a different
+              role than evidence <code>clinical</code> (green).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {correspondenceVariants.map((variant) => (
+                <Badge key={variant} variant={variant}>
+                  {variant.replace('correspondence-', '').split('_').join(' ')}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Subsection>
+
+      <Subsection title="Skeleton">
+        <p className="text-earth-400 text-xs font-system mb-4 leading-relaxed">
+          Shimmering loading placeholder — size and radius come from the{' '}
+          <code>className</code>. Blocks are <code>aria-hidden</code>;
+          wrap a group in an element with <code>role="status"</code> so
+          assistive tech hears one loading announcement, not many.
+        </p>
+        <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+          Blocks — one status wrapper per group
+        </div>
+        <div role="status" aria-label="Loading" className="max-w-md space-y-3 mb-6">
+          <Skeleton className="h-8 w-32" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+        <div className="text-[10px] uppercase tracking-[0.18em] text-earth-500 mb-2">
+          Skeleton.Detail — the standard detail-page loading shape
+        </div>
+        <p className="text-earth-500 text-[11px] font-system mb-3 leading-relaxed">
+          Back-link line, hero block, then a two-column grid of section
+          blocks — mirroring the eventual detail layout per the
+          empty/loading/error rule. It brings its own{' '}
+          <code>role="status"</code> wrapper.
+        </p>
+        <div className="rounded-xl border border-white/5 bg-earth-900/20 p-4">
+          <Skeleton.Detail />
         </div>
       </Subsection>
 

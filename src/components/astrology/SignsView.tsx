@@ -1,9 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMatch, useParams } from 'react-router-dom'
 import { api } from '@/data/api'
 import type { Plant, ZodiacSign } from '@/types'
-import Text from '@/components/design-system/atoms/Text'
+import Badge from '@/components/design-system/atoms/Badge'
+import Skeleton from '@/components/design-system/atoms/Skeleton'
+import Type from '@/components/design-system/atoms/Type'
 import { ZodiacSymbol } from '@/components/design-system/atoms/ZodiacSymbol'
+import DetailFact, {
+  DetailFactList,
+} from '@/components/design-system/components/DetailFact'
+import EmptyState from '@/components/design-system/components/EmptyState'
+import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import { useResource } from '@/components/design-system/hooks/useResource'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
@@ -11,17 +19,8 @@ import {
   ASTROLOGY_LIST_WIDTH,
   ASTROLOGY_TOP_INSET,
   AssociatedPlants,
-  ColorChip,
-  DetailFact,
   slug,
 } from './AstrologyShared'
-
-const ELEMENT_BADGE: Record<string, string> = {
-  fire: 'bg-red-500/10 text-red-300 ring-1 ring-inset ring-red-500/20',
-  water: 'bg-blue-500/10 text-blue-300 ring-1 ring-inset ring-blue-500/20',
-  air: 'bg-yellow-500/10 text-yellow-300 ring-1 ring-inset ring-yellow-500/20',
-  earth: 'bg-green-500/10 text-green-300 ring-1 ring-inset ring-green-500/20',
-}
 
 function SignsList({ signs }: { signs: ZodiacSign[] }) {
   // The list lives in the parent route's element, so :slug isn't on the
@@ -83,48 +82,59 @@ export default function SignsView() {
   )
 }
 
+/**
+ * Power-color chip for the sign header. The hex is genuinely data-driven
+ * (each sign's power colors come from the seed data), so an inline style
+ * is unavoidable — but it is confined to the swatch dot only; the chip
+ * surface itself uses token utilities.
+ */
+function PowerColorChip({ name, hex }: { name: string; hex: string }) {
+  return (
+    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide ring-1 ring-inset bg-white/[0.05] text-earth-200 ring-white/10">
+      <span
+        aria-hidden="true"
+        className="w-2 h-2 rounded-full mr-1.5 inline-block ring-1 ring-inset ring-white/20"
+        style={{ background: hex }}
+      />
+      {name}
+    </span>
+  )
+}
+
 type SignDetail = ZodiacSign & { plants?: Plant[] }
 
 export function SignDetailView() {
   const { slug: signSlug } = useParams<{ slug: string }>()
-  const [signs, setSigns] = useState<ZodiacSign[]>([])
-  const [detail, setDetail] = useState<SignDetail | null>(null)
+  const { resource, retry } = useResource(async () => {
+    const signs = await api.getZodiacSigns()
+    const target = signs.find((s) => slug(s.name) === signSlug?.toLowerCase())
+    if (target === undefined) return null
+    return api.getZodiacSignById(target.id)
+  }, [signSlug])
 
-  useEffect(() => {
-    api.getZodiacSigns().then(setSigns)
-  }, [])
-
-  const target = useMemo(
-    () => signs.find((s) => slug(s.name) === signSlug?.toLowerCase()),
-    [signs, signSlug],
+  return (
+    <ResourceBoundary
+      resource={resource}
+      loading={
+        <div role="status" aria-label="Loading" className="p-6 animate-fade-in">
+          <Skeleton className="h-12 w-56 mb-5" />
+          <Skeleton className="h-28 w-full rounded-xl mb-5" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+      }
+      missing={
+        <EmptyState icon="☉" headline={<>Sign &ldquo;{signSlug}&rdquo; not found</>}>
+          Choose a zodiac sign from the list.
+        </EmptyState>
+      }
+      onRetry={retry}
+    >
+      {(detail) => <SignRecord detail={detail} />}
+    </ResourceBoundary>
   )
+}
 
-  useEffect(() => {
-    if (target === undefined) {
-      setDetail(null)
-      return
-    }
-    let cancelled = false
-    api.getZodiacSignById(target.id).then((d) => {
-      if (!cancelled) setDetail(d)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [target])
-
-  if (signSlug && signs.length > 0 && target === undefined) {
-    return (
-      <div className="p-6 text-earth-500 text-sm">
-        Sign &ldquo;{signSlug}&rdquo; not found.
-      </div>
-    )
-  }
-
-  if (!detail) {
-    return <div className="p-6 text-earth-500 text-sm">Loading…</div>
-  }
-
+function SignRecord({ detail }: { detail: SignDetail }) {
   const SignIcon = ZodiacSymbol[detail.name as keyof typeof ZodiacSymbol]
 
   return (
@@ -136,24 +146,20 @@ export function SignDetailView() {
           <span className="text-5xl font-symbol">{detail.symbol}</span>
         )}
         <div>
-          <Text.PageTitle as="h2">{detail.name}</Text.PageTitle>
+          <Type.PageTitle as="h2">{detail.name}</Type.PageTitle>
           <div className="flex flex-wrap gap-2 mt-1.5">
-            <span
-              className={`badge ${ELEMENT_BADGE[detail.element] || ''} capitalize`}
-            >
+            <Badge variant={detail.element} className="capitalize">
               {detail.element}
-            </span>
-            <span className="badge bg-earth-800/50 text-earth-300 ring-1 ring-inset ring-earth-600/20 capitalize">
-              {detail.modality}
-            </span>
+            </Badge>
+            <Badge.Neutral className="capitalize">{detail.modality}</Badge.Neutral>
             {detail.power_colors.map((c) => (
-              <ColorChip key={c.name} name={c.name} hex={c.hex} />
+              <PowerColorChip key={c.name} name={c.name} hex={c.hex} />
             ))}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-5">
+      <DetailFactList columns={2} className="mb-5">
         <DetailFact label="Ruling Planet">
           {detail.ruling_planet_symbol} {detail.ruling_planet_name}
         </DetailFact>
@@ -168,6 +174,8 @@ export function SignDetailView() {
             <div className="flex flex-wrap gap-4 mt-1">
               {detail.power_colors.map((c) => (
                 <div key={c.name} className="flex items-center gap-2">
+                  {/* Swatch dot — hex comes from the seed data, so the
+                      inline style is confined to this dot only. */}
                   <span
                     aria-hidden="true"
                     className="w-7 h-7 rounded-full ring-1 ring-inset ring-white/10 shadow-inner"
@@ -178,21 +186,17 @@ export function SignDetailView() {
               ))}
             </div>
             {detail.power_color_meaning && (
-              <p className="text-xs text-earth-400 mt-3 italic">
+              <Type.Caption as="p" className="mt-3 italic">
                 {detail.power_color_meaning}
-              </p>
+              </Type.Caption>
             )}
           </DetailFact>
         )}
-      </div>
+      </DetailFactList>
 
-      <p className="text-sm text-earth-400 mb-5 leading-relaxed">
-        {detail.description}
-      </p>
+      <Type.Body className="mb-5">{detail.description}</Type.Body>
 
-      {detail.plants && detail.plants.length > 0 && (
-        <AssociatedPlants plants={detail.plants} />
-      )}
+      <AssociatedPlants plants={detail.plants ?? []} />
     </article>
   )
 }

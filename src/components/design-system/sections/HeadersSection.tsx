@@ -11,6 +11,11 @@ import Type from '../atoms/Type'
 import Badge from '../atoms/Badge'
 import Button from '../atoms/Button'
 import Notice from '../components/Notice'
+import {
+  heroGradients,
+  heroOrbs,
+  type HeroGradientKey,
+} from '../components/headers/heroGradients'
 
 const META_LABEL = 'uppercase tracking-[0.18em] text-earth-600'
 const PAGE_LINK = 'text-earth-100 hover:text-botanical-300 transition-colors underline decoration-earth-700 underline-offset-2'
@@ -61,49 +66,47 @@ function UsageTable({
 }
 
 // ─── Gradient catalog ──────────────────────────────────────────────────
+// Swatches render from the exported heroGradients / heroOrbs catalog in
+// components/headers/heroGradients.ts — the single greppable point for
+// hero washes. Only washes not (yet) in that catalog are defined locally.
 
 interface GradientSwatch {
   label: string
   gradient: string
 }
 
-const DARK_STANDARD = 'rgba(16, 15, 12, 0.85)'
 const DARK_WARM = 'rgba(26, 25, 21, 0.65)'
 const DARK_COOL = 'rgba(24, 23, 33, 0.65)'
 
 const HERO_3_STOP: GradientSwatch[] = [
-  {
-    label: 'Conventional',
-    gradient: `linear-gradient(135deg, rgba(26, 90, 58, 0.12) 0%, ${DARK_STANDARD} 50%, rgba(93, 168, 126, 0.04) 100%)`,
-  },
-  {
-    label: 'Entheogenic',
-    gradient: `linear-gradient(135deg, rgba(52, 28, 115, 0.15) 0%, ${DARK_STANDARD} 50%, rgba(124, 94, 237, 0.04) 100%)`,
-  },
-  {
-    label: 'Both',
-    gradient: `linear-gradient(135deg, rgba(26, 90, 58, 0.1) 0%, ${DARK_STANDARD} 50%, rgba(52, 28, 115, 0.08) 100%)`,
-  },
-  {
-    label: 'CSS default',
-    gradient: `linear-gradient(135deg, rgba(93, 168, 126, 0.04) 0%, ${DARK_STANDARD} 40%, rgba(124, 94, 237, 0.03) 100%)`,
-  },
+  { label: 'Conventional', gradient: heroGradients.conventional },
+  { label: 'Entheogenic', gradient: heroGradients.entheogenic },
+  { label: 'Both', gradient: heroGradients.both },
+  { label: 'Ambient (default)', gradient: heroGradients.ambient },
 ]
 
-const STANDARD_2_STOP: GradientSwatch[] = [
-  { label: 'Spring', gradient: `linear-gradient(135deg, rgba(61, 138, 94, 0.12), ${DARK_STANDARD})` },
-  { label: 'Summer', gradient: `linear-gradient(135deg, rgba(245, 158, 11, 0.12), ${DARK_STANDARD})` },
-  { label: 'Autumn', gradient: `linear-gradient(135deg, rgba(249, 115, 22, 0.12), ${DARK_STANDARD})` },
-  { label: 'Winter', gradient: `linear-gradient(135deg, rgba(59, 130, 246, 0.08), ${DARK_STANDARD})` },
-  { label: 'Heart', gradient: `linear-gradient(135deg, rgba(244, 63, 94, 0.12), ${DARK_STANDARD})` },
-  { label: 'Mind', gradient: `linear-gradient(135deg, rgba(59, 130, 246, 0.12), ${DARK_STANDARD})` },
-  { label: 'Body', gradient: `linear-gradient(135deg, rgba(61, 138, 94, 0.12), ${DARK_STANDARD})` },
-  { label: 'Spirit', gradient: `linear-gradient(135deg, rgba(168, 85, 247, 0.12), ${DARK_STANDARD})` },
-  { label: 'Sun', gradient: `linear-gradient(135deg, rgba(245, 158, 11, 0.10), ${DARK_STANDARD})` },
-  { label: 'Moon', gradient: `linear-gradient(135deg, rgba(147, 197, 253, 0.08), ${DARK_STANDARD})` },
-  { label: 'Venus', gradient: `linear-gradient(135deg, rgba(244, 114, 182, 0.08), ${DARK_STANDARD})` },
-  { label: 'Mars', gradient: `linear-gradient(135deg, rgba(248, 113, 113, 0.08), ${DARK_STANDARD})` },
+const STANDARD_2_STOP_KEYS: HeroGradientKey[] = [
+  'spring',
+  'summer',
+  'autumn',
+  'winter',
+  'heart',
+  'mind',
+  'body',
+  'spirit',
+  'sun',
+  'moon',
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
 ]
+
+const STANDARD_2_STOP: GradientSwatch[] = STANDARD_2_STOP_KEYS.map((key) => ({
+  label: key.charAt(0).toUpperCase() + key.slice(1),
+  gradient: heroGradients[key],
+}))
 
 const ALT_DARK_2_STOP: GradientSwatch[] = [
   { label: 'Journal', gradient: `linear-gradient(135deg, rgba(245, 158, 11, 0.03), ${DARK_WARM})` },
@@ -124,9 +127,10 @@ interface OrbSwatch {
 }
 
 const HERO_ORBS: OrbSwatch[] = [
-  { label: 'Botanical', color: 'rgba(61, 138, 94, 0.3)', usage: 'Ailment (physical)' },
-  { label: 'Blue', color: 'rgba(59, 130, 246, 0.3)', usage: 'Ailment (emotional)' },
-  { label: 'Gold', color: 'rgba(234, 179, 8, 0.3)', usage: 'Ailment (spiritual)' },
+  { label: 'Botanical', color: heroOrbs.botanical, usage: 'Ailment (physical)' },
+  { label: 'Blue', color: heroOrbs.blue, usage: 'Ailment (emotional)' },
+  { label: 'Gold', color: heroOrbs.gold, usage: 'Ailment (spiritual)' },
+  { label: 'Celestial', color: heroOrbs.celestial, usage: 'heroOrbs catalog (no page yet)' },
   { label: 'Botanical (soft)', color: 'rgba(93, 168, 126, 0.2)', usage: 'Wellness' },
   { label: 'Rose', color: 'rgba(244, 63, 94, 0.25)', usage: 'Body Systems (organ)' },
   { label: 'Blue', color: 'rgba(59, 130, 246, 0.25)', usage: 'Body Systems (system)' },
@@ -214,7 +218,11 @@ export default function HeadersSection() {
             codebase today — the standard warm black, a lighter warm
             variant, and a cooler blue-ish variant. PlantDetail is the
             only page using a three-stop gradient (tint → dark → tint);
-            everything else fades to dark in two stops.
+            everything else fades to dark in two stops. The
+            standard-anchor washes below render straight from the{' '}
+            <code>heroGradients</code> catalog
+            (<code>components/headers/heroGradients.ts</code>) — feature
+            views import from there instead of authoring gradient strings.
           </p>
 
           <SwatchGroup
@@ -367,7 +375,7 @@ export default function HeadersSection() {
             Botanical — conventional plant (green gradient, paired orbs)
           </div>
           <HeroHeader
-            gradient="linear-gradient(135deg, rgba(26, 90, 58, 0.12) 0%, rgba(16, 15, 12, 0.85) 50%, rgba(93, 168, 126, 0.04) 100%)"
+            gradient={heroGradients.conventional}
             orbs="rgba(93, 168, 126, 0.2)"
           >
             <Type.Display className="text-botanical-400 tracking-wide">Yarrow</Type.Display>
@@ -382,7 +390,7 @@ export default function HeadersSection() {
             Celestial — entheogenic plant (purple gradient)
           </div>
           <HeroHeader
-            gradient="linear-gradient(135deg, rgba(52, 28, 115, 0.15) 0%, rgba(16, 15, 12, 0.85) 50%, rgba(124, 94, 237, 0.04) 100%)"
+            gradient={heroGradients.entheogenic}
             orbs="rgba(124, 94, 237, 0.15)"
           >
             <div className="flex items-center gap-3 mb-2">

@@ -13,6 +13,7 @@ import type { ListItemViewModel } from '@/components/design-system/components/Li
 import Badge from '@/components/design-system/atoms/Badge'
 import PlanetTile from '@/components/design-system/components/PlanetTile'
 import { DashboardSection } from '@/components/design-system/layouts/DashboardSection'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { neptune } from '@/components/design-system/components/planet/planetConfig'
 
 interface PlantListItem extends ListItemViewModel {
@@ -94,7 +95,7 @@ export default function Dashboard() {
     : null
 
   return (
-    <div className="max-w-6xl">
+    <PageLayout width="6xl">
       <DashboardHeader
         search={search}
         onSearchChange={setSearch}
@@ -211,6 +212,6 @@ export default function Dashboard() {
           />
         </div>
       </DashboardSection>
-    </div>
+    </PageLayout>
   )
 }
