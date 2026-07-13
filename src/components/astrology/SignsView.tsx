@@ -20,7 +20,7 @@ import {
   TOP_INSET_CLASS,
   AssociatedPlants,
   toSlug,
-} from './AstrologyShared'
+} from './AssociatedPlants'
 
 function SignsList({ signs }: { signs: ZodiacSign[] }) {
   // The list lives in the parent route's element, so :slug isn't on the

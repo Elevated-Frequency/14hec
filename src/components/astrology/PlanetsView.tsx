@@ -19,7 +19,7 @@ import {
   TOP_INSET_CLASS,
   AssociatedPlants,
   toSlug,
-} from './AstrologyShared'
+} from './AssociatedPlants'
 
 // Planet name → PlanetVisual config. Visual configs live alongside the
 // tile, so list rendering reads them directly without going through the
