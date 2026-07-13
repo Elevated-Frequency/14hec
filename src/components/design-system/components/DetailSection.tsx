@@ -5,7 +5,10 @@ import Type from '../atoms/Type'
  * Tones follow the section's subject, per the badge/domain color language:
  * `botanical` and `celestial` glow for plant and astrological subjects,
  * `gold` for teachings, `teal` for living presence, `danger` for
- * contraindications, `caution` for safety notes.
+ * contraindications, `caution` for safety notes. `sun`, `moon`, and
+ * `rising` wash celestial glass with each natal placement's tint —
+ * the same amber/blue/rose the natal form's headings wear — so the
+ * result sections read back to their form controls by color.
  */
 export type DetailSectionTone =
   | 'default'
@@ -15,6 +18,9 @@ export type DetailSectionTone =
   | 'teal'
   | 'danger'
   | 'caution'
+  | 'sun'
+  | 'moon'
+  | 'rising'
 
 export interface DetailSectionProps {
   /** Section heading, rendered as an `h2` in the type scale. */
@@ -33,14 +39,26 @@ type VariantSectionProps = Omit<DetailSectionProps, 'tone'>
 
 // Surfaces wrap the established glass classes; tone overlays are Tailwind
 // utilities, which win over the component-layer `card` styles.
+//
+// Gold is the sacred-register surface: gold in the upper-left falls
+// through a dark middle to a spirit-purple edge, under an amber glow
+// (`shadow-glass-gold`) with a blurred warm orb in the upper-right —
+// the `after:` pseudo-element, clipped by `overflow-hidden`.
 const toneSurface: Record<DetailSectionTone, string> = {
   default: 'card',
   botanical: 'card-glow-botanical',
   celestial: 'card-glow-celestial',
-  gold: 'card border-gold-500/10 bg-gradient-to-br from-gold-500/[0.06] to-transparent',
+  gold:
+    'card border-gold-500/10 shadow-glass-gold overflow-hidden ' +
+    'bg-gradient-to-br from-gold-500/[0.06] via-earth-950/[0.88] via-40% to-purple-500/[0.04] ' +
+    "after:content-[''] after:absolute after:-top-20 after:-right-20 after:h-60 after:w-60 " +
+    'after:rounded-full after:bg-gold-500/[0.06] after:blur-[80px] after:pointer-events-none',
   teal: 'card border-teal-500/10 bg-gradient-to-br from-teal-500/[0.05] to-transparent',
   danger: 'card border-red-500/10 bg-gradient-to-br from-red-500/[0.06] to-transparent',
   caution: 'card border-amber-500/10 bg-gradient-to-br from-amber-500/[0.05] to-transparent',
+  sun: 'card-glow-celestial bg-gradient-to-br from-amber-500/[0.08] to-earth-950/[0.85]',
+  moon: 'card-glow-celestial bg-gradient-to-br from-blue-500/[0.08] to-earth-950/[0.85]',
+  rising: 'card-glow-celestial bg-gradient-to-br from-rose-500/[0.08] to-earth-950/[0.85]',
 }
 
 const toneTitle: Record<DetailSectionTone, string> = {
@@ -51,8 +69,13 @@ const toneTitle: Record<DetailSectionTone, string> = {
   teal: '',
   danger: 'text-red-300',
   caution: 'text-amber-400',
+  sun: '',
+  moon: '',
+  rising: '',
 }
 
+// The sun/moon/rising icon tints are the same classes NatalInput's
+// ROLE_CONFIG headings use. Change them together.
 const toneIcon: Record<DetailSectionTone, string> = {
   default: 'opacity-50',
   botanical: 'opacity-50',
@@ -61,6 +84,9 @@ const toneIcon: Record<DetailSectionTone, string> = {
   teal: 'text-teal-300 opacity-60',
   danger: 'text-red-400',
   caution: 'text-amber-500',
+  sun: 'text-amber-400',
+  moon: 'text-blue-300',
+  rising: 'text-rose-300',
 }
 
 /**
@@ -120,6 +146,15 @@ Danger.displayName = 'DetailSection.Danger'
 const Caution = (props: VariantSectionProps) => <DetailSection {...props} tone="caution" />
 Caution.displayName = 'DetailSection.Caution'
 
+const Sun = (props: VariantSectionProps) => <DetailSection {...props} tone="sun" />
+Sun.displayName = 'DetailSection.Sun'
+
+const Moon = (props: VariantSectionProps) => <DetailSection {...props} tone="moon" />
+Moon.displayName = 'DetailSection.Moon'
+
+const Rising = (props: VariantSectionProps) => <DetailSection {...props} tone="rising" />
+Rising.displayName = 'DetailSection.Rising'
+
 export default Object.assign(DetailSection, {
   Botanical,
   Celestial,
@@ -127,4 +162,7 @@ export default Object.assign(DetailSection, {
   Teal,
   Danger,
   Caution,
+  Sun,
+  Moon,
+  Rising,
 })

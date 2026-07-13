@@ -23,6 +23,14 @@ const ROLE_GLYPHS: Record<NatalRole, string> = {
   Rising: '↑',
 }
 
+// Each placement's section wears its role tint — the amber/blue/rose of
+// the form headings in NatalInput — so results map back to their controls.
+const ROLE_TONES: Record<NatalRole, 'sun' | 'moon' | 'rising'> = {
+  Sun: 'sun',
+  Moon: 'moon',
+  Rising: 'rising',
+}
+
 const ROLE_DESCRIPTIONS: Record<NatalRole, string> = {
   Sun: 'Core vitality, life force, and constitutional strength. Sun-aligned plants support your fundamental health pattern.',
   Moon: 'Emotional body, rhythms, and nurturing needs. Moon-aligned plants support your emotional and cyclical health.',
@@ -79,8 +87,9 @@ function PlantMap({ results }: { results: PersonalizedResult[] }) {
   return (
     <div className="space-y-5 animate-fade-in-up">
       {results.map((result) => (
-        <DetailSection.Celestial
+        <DetailSection
           key={result.role}
+          tone={ROLE_TONES[result.role]}
           icon={ROLE_GLYPHS[result.role]}
           title={`${result.role} in ${result.sign.name}`}
           actions={
@@ -120,7 +129,7 @@ function PlantMap({ results }: { results: PersonalizedResult[] }) {
               No plants directly associated with this sign in the current database.
             </Type.Caption>
           )}
-        </DetailSection.Celestial>
+        </DetailSection>
       ))}
 
       <DetailSection.Celestial icon="✦" title="Chart Synthesis">

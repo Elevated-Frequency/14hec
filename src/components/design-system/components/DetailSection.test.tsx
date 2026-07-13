@@ -47,6 +47,61 @@ describe('DetailSection — content section card for detail pages', () => {
     expect(section.className).toContain('card-glow-celestial')
   })
 
+  it('renders the gold tone as the teachings wash — gold through a dark middle to a spirit-purple edge, with the warm glow', () => {
+    render(<DetailSection.Gold title="What This Plant Teaches">Body.</DetailSection.Gold>)
+    const section = screen.getByRole('region', { name: 'What This Plant Teaches' })
+    expect(section.className).toContain('from-gold-500')
+    expect(section.className).toContain('via-earth-950')
+    expect(section.className).toContain('to-purple-500')
+    expect(section.className).toContain('shadow-glass-gold')
+  })
+
+  // The sun/moon/rising icon tints below are the same classes NatalInput's
+  // form headings use (ROLE_CONFIG), so a user can match each natal form
+  // control to its result section by color. Change them together.
+  it('washes the sun tone amber over celestial glass, icon matching the natal form heading', () => {
+    render(<DetailSection.Sun title="Sun in Leo">Body.</DetailSection.Sun>)
+    const section = screen.getByRole('region', { name: 'Sun in Leo' })
+    expect(section.className).toContain('card-glow-celestial')
+    expect(section.className).toContain('from-amber-500')
+    expect(section.className).toContain('to-earth-950')
+  })
+
+  it('washes the moon tone blue over celestial glass', () => {
+    render(<DetailSection.Moon title="Moon in Cancer">Body.</DetailSection.Moon>)
+    const section = screen.getByRole('region', { name: 'Moon in Cancer' })
+    expect(section.className).toContain('card-glow-celestial')
+    expect(section.className).toContain('from-blue-500')
+  })
+
+  it('washes the rising tone rose over celestial glass', () => {
+    render(<DetailSection.Rising title="Rising in Libra">Body.</DetailSection.Rising>)
+    const section = screen.getByRole('region', { name: 'Rising in Libra' })
+    expect(section.className).toContain('card-glow-celestial')
+    expect(section.className).toContain('from-rose-500')
+  })
+
+  it('tints each natal role icon to its form-heading color', () => {
+    render(
+      <>
+        <DetailSection.Sun title="Sun" icon="☉">Body.</DetailSection.Sun>
+        <DetailSection.Moon title="Moon" icon="☽">Body.</DetailSection.Moon>
+        <DetailSection.Rising title="Rising" icon="↑">Body.</DetailSection.Rising>
+      </>,
+    )
+    const tints: [string, string][] = [
+      ['Sun', 'text-amber-400'],
+      ['Moon', 'text-blue-300'],
+      ['Rising', 'text-rose-300'],
+    ]
+    for (const [name, tint] of tints) {
+      const section = screen.getByRole('region', { name })
+      const icon = section.querySelector('[aria-hidden="true"]')
+      if (!icon) throw new Error(`expected an aria-hidden icon in the ${name} section`)
+      expect(icon.className).toContain(tint)
+    }
+  })
+
   it('tints the danger tone red, including the title', () => {
     render(<DetailSection.Danger title="Contraindications">Body.</DetailSection.Danger>)
     const section = screen.getByRole('region', { name: 'Contraindications' })

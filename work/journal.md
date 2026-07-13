@@ -3,7 +3,7 @@
 ## Next ticket numbers
 
 - RSRCH: 1
-- DSGN: 2
+- DSGN: 3
 - ARCH: 3
 - FEAT: 1
 - IMPRV: 2
@@ -14,6 +14,8 @@
 
 ## Log
 
+- 2026-07-12:17:58:18 — DSGN-002 — started
+- 2026-07-12:17:56:39 — DSGN-002 — defined: restore subject-tinted section gradients in detail layouts
 - 2026-07-12:17:36:18 — ARCH-002 — done: route tree nested per feature; PageLayout owns page chrome; PageGutter + ScrollToTop removed; 19-route smoke test guards URLs
 - 2026-07-12:17:18:35 — ARCH-002 — started
 - 2026-07-12:17:09:12 — ARCH-002 — defined: domain-shaped nested routes with design-system-owned page layout

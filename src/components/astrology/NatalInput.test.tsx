@@ -93,6 +93,20 @@ describe('NatalInput — manual placements', () => {
     ).toBeInTheDocument()
   })
 
+  it('washes the role section in the tint its form heading uses', async () => {
+    const user = userEvent.setup()
+    const sign = await loadSign()
+    renderNatal()
+
+    await submitSunSign(user, sign)
+
+    const section = await screen.findByRole('region', {
+      name: new RegExp(`Sun in ${sign.name}`),
+    })
+    // Amber, the Sun tint of the form's "Sun Sign (Vitality)" heading.
+    expect(section.className).toContain('from-amber-500')
+  })
+
   it('shows the sign facts: body areas and ruling planet', async () => {
     const user = userEvent.setup()
     const sign = await loadSign()

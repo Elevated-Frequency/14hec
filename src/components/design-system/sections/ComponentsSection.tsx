@@ -390,9 +390,13 @@ export default function ComponentsSection() {
           rendered as a <code>&lt;section&gt;</code> labelled by its
           heading, so every section is a navigable landmark. Tone follows
           the section's subject: botanical and celestial for plant and
-          astrological subjects, gold for teachings, teal for living
-          presence, danger for contraindications, caution for safety
-          notes. Together with <code>DetailFactList</code>,{' '}
+          astrological subjects, gold for teachings (a sacred-register
+          wash — gold falling through dark to spirit purple, under a warm
+          glow), teal for living presence, danger for contraindications,
+          caution for safety notes, and sun / moon / rising for natal
+          placements — celestial glass washed with the same amber, blue,
+          and rose the natal form's headings wear. Together with{' '}
+          <code>DetailFactList</code>,{' '}
           <code>DetailLinkList</code>, <code>EmptyState</code>, and{' '}
           <code>Skeleton.Detail</code> (in Atoms) it forms the
           detail-view family.
@@ -428,6 +432,24 @@ export default function ComponentsSection() {
               the breath.
             </p>
           </DetailSection.Teal>
+          <DetailSection.Sun title="Sun in Leo" icon={<Icon.Sun />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Core vitality and constitutional strength — the section
+              wears the amber of the form's Sun heading.
+            </p>
+          </DetailSection.Sun>
+          <DetailSection.Moon title="Moon in Cancer" icon={<Icon.Moon />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Emotional body and rhythms — washed in the Moon heading's
+              blue.
+            </p>
+          </DetailSection.Moon>
+          <DetailSection.Rising title="Rising in Libra" icon={<Icon.ArrowUp />}>
+            <p className="text-sm text-earth-300 leading-relaxed">
+              Physical vessel and first impressions — washed in the
+              Rising heading's rose.
+            </p>
+          </DetailSection.Rising>
           <DetailSection.Danger
             title="Contraindications"
             icon={<Icon.Warning />}
