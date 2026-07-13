@@ -12,7 +12,7 @@ import ResourceBoundary from '@/components/design-system/components/ResourceBoun
 import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { useResource } from '@/components/design-system/hooks/useResource'
 
-type ViewMode = 'new' | 'edit' | 'view'
+type JournalEntryMode = 'new' | 'edit' | 'view'
 
 const MOODS = [
   'grateful',
@@ -80,10 +80,10 @@ export default function JournalEntryDetail() {
   const { pathname } = useLocation()
   const id = idParam ? Number(idParam) : null
 
-  // viewMode derived from URL + local edit toggle.
+  // entryMode derived from URL + local edit toggle.
   // /journal/new → new ; /journal/:id → view (default) or edit
   const [editing, setEditing] = useState(false)
-  const viewMode: ViewMode =
+  const entryMode: JournalEntryMode =
     pathname === '/journal/new' ? 'new' : editing ? 'edit' : 'view'
 
   const { resource, retry } = useResource(
@@ -151,7 +151,7 @@ export default function JournalEntryDetail() {
         season: getCurrentSeason(),
       }
 
-      if (viewMode === 'edit' && entry) {
+      if (entryMode === 'edit' && entry) {
         await api.updateJournalEntry(entry.id, entryData)
       } else {
         await api.createJournalEntry(entryData)
@@ -283,7 +283,7 @@ export default function JournalEntryDetail() {
   }
 
   function renderForm() {
-    const isEdit = viewMode === 'edit'
+    const isEdit = entryMode === 'edit'
     const cancel = () => {
       if (isEdit && entry) {
         setEditing(false)
@@ -512,8 +512,8 @@ export default function JournalEntryDetail() {
 
   return (
     <PageLayout width="5xl" className="animate-fade-in">
-      {viewMode === 'view' && renderViewEntry()}
-      {(viewMode === 'new' || viewMode === 'edit') && renderForm()}
+      {entryMode === 'view' && renderViewEntry()}
+      {(entryMode === 'new' || entryMode === 'edit') && renderForm()}
     </PageLayout>
   )
 }
