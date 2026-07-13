@@ -15,12 +15,8 @@ import { useResource } from '@/components/design-system/hooks/useResource'
 import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListDetailLayout'
 import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
-import {
-  SIDEBAR_WIDTH_CLASS,
-  TOP_INSET_CLASS,
-  AssociatedPlants,
-  toSlug,
-} from './AssociatedPlants'
+import { AssociatedPlants } from './AssociatedPlants'
+import { SIDEBAR_WIDTH_CLASS, TOP_INSET_CLASS, toSlug } from './astrology-layout'
 
 function SignsList({ signs }: { signs: ZodiacSign[] }) {
   // The list lives in the parent route's element, so :slug isn't on the
