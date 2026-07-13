@@ -103,7 +103,7 @@ function PowerColorChip({ name, hex }: { name: string; hex: string }) {
 
 type SignDetail = ZodiacSign & { plants?: Plant[] }
 
-export function SignDetailView() {
+export function SignDetail() {
   const { slug: signSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const signs = await api.getZodiacSigns()

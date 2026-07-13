@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
 import type { Plant, ZodiacSign } from '@/types'
-import SignList, { SignDetailView } from './SignList'
+import SignList, { SignDetail } from './SignList'
 
 // Gemini exercises every part of the detail pane: an air-element badge,
 // mutable modality, a ruling planet (Mercury), power colors, and
@@ -29,12 +29,12 @@ async function loadSign(slugName: string): Promise<ZodiacSign & { plants?: Plant
 }
 
 // Mirrors the nested route structure from App.tsx: SignList owns
-// /astrology/signs and renders SignDetailView through its outlet.
+// /astrology/signs and renders SignDetail through its outlet.
 function renderSigns(initialEntry: string) {
   return renderWithRouter(
     <Routes>
       <Route path="/astrology/signs" element={<SignList />}>
-        <Route path=":slug" element={<SignDetailView />} />
+        <Route path=":slug" element={<SignDetail />} />
       </Route>
       <Route path="/plants/:id" element={<PlantStub />} />
     </Routes>,
@@ -42,7 +42,7 @@ function renderSigns(initialEntry: string) {
   )
 }
 
-describe('SignDetailView', () => {
+describe('SignDetail', () => {
   it('renders the sign name as the pane heading', async () => {
     const sign = await loadSign(SIGN_SLUG)
     renderSigns(`/astrology/signs/${SIGN_SLUG}`)
@@ -127,7 +127,7 @@ describe('SignDetailView', () => {
   })
 })
 
-describe('SignDetailView — sign not found', () => {
+describe('SignDetail — sign not found', () => {
   it('shows a not-found message for an unknown slug', async () => {
     renderSigns('/astrology/signs/ophiuchus')
 
