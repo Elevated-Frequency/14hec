@@ -38,7 +38,7 @@ function filterGoals(values: Record<string, string>, all: WellnessGoal[]) {
   )
 }
 
-export default function WellnessNavigator() {
+export default function WellnessList() {
   const [goals, setGoals] = useState<WellnessGoal[]>([])
   const [categories, setCategories] = useState<WellnessCategory[]>([])
   const { values, setValue, clear, hasActiveFilters, linkToChild } =

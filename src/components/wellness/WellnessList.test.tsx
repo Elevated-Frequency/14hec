@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
-import WellnessNavigator from './WellnessNavigator'
+import WellnessList from './WellnessList'
 
 function LocationProbe() {
   const location = useLocation()
@@ -17,7 +17,7 @@ function setup(initialEntries: string[] = ['/wellness']) {
     <>
       <LocationProbe />
       <Routes>
-        <Route path="/wellness" element={<WellnessNavigator />} />
+        <Route path="/wellness" element={<WellnessList />} />
         <Route path="/wellness/:id" element={<div>Wellness goal detail</div>} />
       </Routes>
     </>,
@@ -29,7 +29,7 @@ function probe() {
   return screen.getByTestId('location-probe').textContent ?? ''
 }
 
-describe('WellnessNavigator — canonical catalog of wellness goals grouped by category', () => {
+describe('WellnessList — canonical catalog of wellness goals grouped by category', () => {
   it('renders an h1 title and a status region announcing the total on first paint', async () => {
     setup()
     expect(

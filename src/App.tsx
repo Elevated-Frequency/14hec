@@ -30,7 +30,7 @@ import JournalList from './components/journal/JournalList'
 import JournalView from './components/journal/JournalView'
 import CollectionsList from './components/collections/CollectionsList'
 import CollectionsView from './components/collections/CollectionsView'
-import WellnessNavigator from './components/wellness/WellnessNavigator'
+import WellnessList from './components/wellness/WellnessList'
 import WellnessDetail from './components/wellness/WellnessDetail'
 import DisclaimerModal from './components/common/DisclaimerModal'
 import UpdateBanner from './components/common/UpdateBanner'
@@ -88,7 +88,7 @@ export default function App() {
           </Route>
 
           <Route path="/wellness">
-            <Route index element={<WellnessNavigator />} />
+            <Route index element={<WellnessList />} />
             <Route path=":id" element={<WellnessDetail />} />
           </Route>
 
