@@ -29,7 +29,7 @@ import BodySystemsDetail from './components/bodysystems/BodySystemsDetail'
 import JournalList from './components/journal/JournalList'
 import JournalEntryDetail from './components/journal/JournalEntryDetail'
 import CollectionsList from './components/collections/CollectionsList'
-import CollectionsView from './components/collections/CollectionsView'
+import CollectionDetail from './components/collections/CollectionDetail'
 import WellnessList from './components/wellness/WellnessList'
 import WellnessDetail from './components/wellness/WellnessDetail'
 import DisclaimerModal from './components/common/DisclaimerModal'
@@ -110,9 +110,9 @@ export default function App() {
 
           <Route path="/collections">
             <Route index element={<CollectionsList />} />
-            <Route path="new" element={<CollectionsView />} />
-            <Route path=":id" element={<CollectionsView />} />
-            <Route path=":id/edit" element={<CollectionsView />} />
+            <Route path="new" element={<CollectionDetail />} />
+            <Route path=":id" element={<CollectionDetail />} />
+            <Route path=":id/edit" element={<CollectionDetail />} />
           </Route>
 
           <Route path="/doctrine" element={<DoctrineList />}>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { api } from '@/data/api'
-import type { CollectionDetail } from '@/types'
+import type { CollectionDetail as CollectionDetailType } from '@/types'
 import Badge, { type BadgeVariant } from '@/components/design-system/atoms/Badge'
 import Button from '@/components/design-system/atoms/Button'
 import Skeleton from '@/components/design-system/atoms/Skeleton'
@@ -30,7 +30,7 @@ function getColorStyle(color: string) {
   return COLOR_OPTIONS.find(c => c.value === color) || COLOR_OPTIONS[0]
 }
 
-export default function CollectionsView() {
+export default function CollectionDetail() {
   const navigate = useNavigate()
   const { id: idParam } = useParams<{ id?: string }>()
   const { pathname } = useLocation()
@@ -159,7 +159,7 @@ export default function CollectionsView() {
     )
   }
 
-  function renderCollectionRecord(collection: CollectionDetail) {
+  function renderCollectionRecord(collection: CollectionDetailType) {
     const colorStyle = getColorStyle(collection.color)
     return (
       <>

@@ -817,7 +817,7 @@ export default function HeadersSection() {
                 'Heading title, metadata row (date, plant, mood, season). Optional "Guided by" inset card. divider-gradient at bottom.',
               ],
               [
-                <PageLink to="/collections">CollectionsView</PageLink>,
+                <PageLink to="/collections">CollectionDetail</PageLink>,
                 <code key="s2">rounded-2xl</code>,
                 'Icon (3xl, 50% opacity) + PageTitle in collection color, description, plant count. Edit/Delete actions. Color-themed gradient.',
               ],
