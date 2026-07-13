@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { getPlanetaryTiming } from './index'
+import { computePlanetaryTiming } from './index'
 
-describe('getPlanetaryTiming (integration)', () => {
+describe('computePlanetaryTiming (integration)', () => {
   it('returns a complete PlanetaryTiming for NYC in summer', () => {
     const now = new Date('2025-06-22T15:00:00Z') // Sunday afternoon UTC
-    const result = getPlanetaryTiming(now, 40.7128, -74.006)
+    const result = computePlanetaryTiming(now, 40.7128, -74.006)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
 
@@ -19,7 +19,7 @@ describe('getPlanetaryTiming (integration)', () => {
   it('identifies the current planetary hour for a time during the day', () => {
     // NYC Sunday June 22 2025, ~3 PM UTC = ~11 AM EDT (daytime)
     const now = new Date('2025-06-22T15:00:00Z')
-    const result = getPlanetaryTiming(now, 40.7128, -74.006)
+    const result = computePlanetaryTiming(now, 40.7128, -74.006)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
     if (!result.currentHour) throw new Error('expected a current hour during daytime')
@@ -32,14 +32,14 @@ describe('getPlanetaryTiming (integration)', () => {
   it('returns null for polar locations', () => {
     // Tromso, midsummer — polar day, no valid planetary hours
     const now = new Date('2025-06-21T12:00:00Z')
-    const result = getPlanetaryTiming(now, 69.6489, 18.9551)
+    const result = computePlanetaryTiming(now, 69.6489, 18.9551)
     expect(result).toBeNull()
   })
 
   it('works for southern hemisphere', () => {
     // Sydney, December 21 — long summer day
     const now = new Date('2025-12-21T04:00:00Z') // ~3 PM AEDT
-    const result = getPlanetaryTiming(now, -33.8688, 151.2093)
+    const result = computePlanetaryTiming(now, -33.8688, 151.2093)
 
     if (!result) throw new Error('expected a result for Sydney')
 
@@ -56,7 +56,7 @@ describe('getPlanetaryTiming (integration)', () => {
     // NYC at 1 AM EDT = 05:00 UTC — nighttime, but should still be in a planetary hour
     // The planetary day runs sunrise-to-sunrise, so night hours exist after sunset
     const now = new Date('2025-06-22T05:00:00Z')
-    const result = getPlanetaryTiming(now, 40.7128, -74.006)
+    const result = computePlanetaryTiming(now, 40.7128, -74.006)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
     if (!result.currentHour) throw new Error('expected a current hour during nighttime')
@@ -69,7 +69,7 @@ describe('getPlanetaryTiming (integration)', () => {
   it('identifies a planetary hour for Tokyo at 3 PM local', () => {
     // Tokyo at 3 PM JST = 06:00 UTC — broad daylight
     const now = new Date('2025-06-22T06:00:00Z')
-    const result = getPlanetaryTiming(now, 35.6762, 139.6503)
+    const result = computePlanetaryTiming(now, 35.6762, 139.6503)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
     if (!result.currentHour) throw new Error('expected a current hour for Tokyo daytime')
@@ -82,7 +82,7 @@ describe('getPlanetaryTiming (integration)', () => {
   it('identifies a planetary hour for Sydney at 3 PM local', () => {
     // Sydney at 3 PM AEDT = 04:00 UTC Dec 21 — daytime in southern summer
     const now = new Date('2025-12-21T04:00:00Z')
-    const result = getPlanetaryTiming(now, -33.8688, 151.2093)
+    const result = computePlanetaryTiming(now, -33.8688, 151.2093)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
     if (!result.currentHour) throw new Error('expected a current hour for Sydney daytime')
@@ -98,7 +98,7 @@ describe('getPlanetaryTiming (integration)', () => {
     // UTC weekday of sunrise = Sunday (0) → wrong ruler 'Sun'.
     // Local weekday = Monday (1) → correct ruler 'Moon'.
     const now = new Date('2025-06-23T03:00:00Z')
-    const result = getPlanetaryTiming(now, 35.6762, 139.6503)
+    const result = computePlanetaryTiming(now, 35.6762, 139.6503)
 
     if (!result) throw new Error('expected a PlanetaryTiming result for Tokyo')
 
@@ -108,7 +108,7 @@ describe('getPlanetaryTiming (integration)', () => {
 
   it('all hours span from sunrise to next sunrise', () => {
     const now = new Date('2025-06-22T15:00:00Z')
-    const result = getPlanetaryTiming(now, 40.7128, -74.006)
+    const result = computePlanetaryTiming(now, 40.7128, -74.006)
 
     if (!result) throw new Error('expected a PlanetaryTiming result')
 

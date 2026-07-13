@@ -15,7 +15,7 @@ import { computeSunTimes, computeNextSunrise } from './sun-times'
 import { computePlanetaryHours, findCurrentHour } from './planetary-hours'
 import type { PlanetaryTiming } from './types'
 
-export function getPlanetaryTiming(
+export function computePlanetaryTiming(
   now: Date,
   latitude: number,
   longitude: number,

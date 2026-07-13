@@ -16,7 +16,7 @@ import {
   heroGradients,
   type HeroGradientKey,
 } from '@/components/design-system/components/headers/heroGradients'
-import { getPlanetaryTiming } from '@/lib/astro'
+import { computePlanetaryTiming } from '@/lib/astro'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
 
@@ -67,7 +67,7 @@ export default function PlanetaryTimingDetail() {
     : DEFAULT_COORDS
 
   const timing = useMemo(
-    () => getPlanetaryTiming(new Date(), coords.latitude, coords.longitude),
+    () => computePlanetaryTiming(new Date(), coords.latitude, coords.longitude),
     [coords.latitude, coords.longitude]
   )
 

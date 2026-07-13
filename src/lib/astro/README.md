@@ -52,7 +52,7 @@ planetary-hours.ts   Computes 24 temporal (unequal) planetary hours from
                      receives Date objects, returns PlanetaryHour objects.
 ```
 
-`index.ts` re-exports everything and provides `getPlanetaryTiming()`, the
+`index.ts` re-exports everything and provides `computePlanetaryTiming()`, the
 single integration point that composes all three layers.
 
 ### Temporal hours, not clock hours
@@ -73,7 +73,7 @@ type SunTimesResult =
   | { kind: "polar"; condition: "polar-day" | "polar-night" };
 ```
 
-`getPlanetaryTiming()` returns `null` for polar conditions. The UI layer
+`computePlanetaryTiming()` returns `null` for polar conditions. The UI layer
 decides how to handle that (fallback message, equal-hours mode, etc.).
 
 ### UTC timestamps, local calendar logic
@@ -89,7 +89,7 @@ more appropriate for a planetary-hours tradition than political timezones.
 
 ```typescript
 // The integration point — everything the component needs in one call
-getPlanetaryTiming(now: Date, latitude: number, longitude: number)
+computePlanetaryTiming(now: Date, latitude: number, longitude: number)
   → PlanetaryTiming | null
 
 // Individual layers for fine-grained use
@@ -146,7 +146,7 @@ Test strategy:
   24-hour coverage, day/night partitioning, unequal durations at solstices,
   Chaldean sequence across the day-night boundary.
 - **index.test.ts** — Integration tests composing all layers through
-  `getPlanetaryTiming()`.
+  `computePlanetaryTiming()`.
 
 Reference data sourced from NOAA Solar Calculator and cross-checked against
 timeanddate.com. Tolerance: ±2 minutes for sunrise/sunset, ±5 minutes for
