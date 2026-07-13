@@ -17,7 +17,7 @@ import wellnessRaw from './seed/wellness-goals.json'
 import zodiacRaw from './seed/zodiac.json'
 
 // ── Helper ────────────────────────────────────────────────
-function flatten(val: any): string {
+function toCommaSeparated(val: any): string {
   if (Array.isArray(val)) return val.join(', ')
   return val ?? ''
 }
@@ -36,8 +36,8 @@ export const planets: PlanetRow[] = (planetsRaw as any[]).map((p, i) => ({
   id: i + 1,
   name: p.name,
   symbol: p.symbol || '',
-  associated_signs: flatten(p.associated_signs),
-  body_systems: flatten(p.body_systems),
+  associated_signs: toCommaSeparated(p.associated_signs),
+  body_systems: toCommaSeparated(p.body_systems),
   energetic_quality: p.energetic_quality || '',
   description: p.description || ''
 }))
@@ -69,7 +69,7 @@ export const zodiacSigns: ZodiacRow[] = (zodiacRaw as any[]).map((s, i) => {
     ruling_planet_id: planet?.id ?? null,
     date_range_start: s.date_range_start || '',
     date_range_end: s.date_range_end || '',
-    body_parts_ruled: flatten(s.body_parts_ruled),
+    body_parts_ruled: toCommaSeparated(s.body_parts_ruled),
     description: s.description || '',
     power_colors: Array.isArray(s.power_colors) ? s.power_colors : [],
     power_color_meaning: s.power_color_meaning || ''
@@ -92,7 +92,7 @@ export const preparations: PreparationRow[] = (preparationsRaw as any[]).map((p,
   id: i + 1,
   name: p.name,
   solvent: p.solvent || '',
-  best_plant_parts: flatten(p.best_plant_parts),
+  best_plant_parts: toCommaSeparated(p.best_plant_parts),
   absorption_speed: p.absorption_speed || '',
   concentration_level: p.concentration || p.concentration_level || '',
   shelf_life: p.shelf_life || '',
@@ -127,7 +127,7 @@ export const ailments: AilmentRow[] = (ailmentsRaw as any[]).map((a, i) => ({
   category: a.category || '',
   body_system: a.body_system || '',
   description: a.description || '',
-  symptoms: flatten(a.symptoms)
+  symptoms: toCommaSeparated(a.symptoms)
 }))
 
 const ailmentByName = new Map(ailments.map(a => [a.name, a]))
