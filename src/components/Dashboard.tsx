@@ -9,14 +9,14 @@ import type { InfoTileTone } from '@/components/design-system/components/InfoTil
 import Type from '@/components/design-system/atoms/Type'
 import InfoTile from '@/components/design-system/components/InfoTile'
 import { List, ListItem } from '@/components/design-system/components/List'
-import type { ListItemViewModel } from '@/components/design-system/components/List'
+import type { RoutedListItem } from '@/components/design-system/components/List'
 import Badge from '@/components/design-system/atoms/Badge'
 import PlanetTile from '@/components/design-system/components/PlanetTile'
 import { DashboardSection } from '@/components/design-system/layouts/DashboardSection'
 import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { neptune } from '@/components/design-system/components/planet/planetConfig'
 
-interface PlantListItem extends ListItemViewModel {
+interface PlantListItem extends RoutedListItem {
   name: string
   category: 'conventional' | 'entheogenic' | 'both'
 }
@@ -39,7 +39,7 @@ const ailmentBadgeVariant = {
   spiritual: 'air',
 } as const
 
-interface AilmentListItem extends ListItemViewModel {
+interface AilmentListItem extends RoutedListItem {
   name: string
   category: 'physical' | 'emotional' | 'spiritual'
 }
