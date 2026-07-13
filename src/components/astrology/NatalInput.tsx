@@ -104,7 +104,7 @@ export default function NatalInput() {
   const toStr = (v: number | null) => (v === null ? '' : String(v))
   const toNum = (s: string) => (s === '' ? null : Number(s))
 
-  const computeFromBirthData = () => {
+  const validateAndComputePlacements = () => {
     setCalcError(null)
     if (!birthDate || !birthTime) {
       setCalcError('Date and time are required.')
@@ -132,7 +132,7 @@ export default function NatalInput() {
     let placements = selections
 
     if (mode === 'birth-data') {
-      const computed = computeFromBirthData()
+      const computed = validateAndComputePlacements()
       if (!computed) return
       placements = computed
       setSelections(computed)
