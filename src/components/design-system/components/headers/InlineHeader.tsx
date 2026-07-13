@@ -35,7 +35,7 @@ export interface InlineHeaderProps {
  * trailing actions. The lightest-weight header — used where the page
  * content itself provides visual weight.
  *
- * Used by: PreparationDetail, PlanetaryTiming, PlanetsView detail,
+ * Used by: PreparationDetail, PlanetaryTiming, PlanetList detail,
  * SignList detail, DoctrineDetail.
  *
  * @example

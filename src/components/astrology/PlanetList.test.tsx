@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
 import type { Plant, PlanetData } from '@/types'
-import PlanetsView, { PlanetDetailView } from './PlanetsView'
+import PlanetList, { PlanetDetailView } from './PlanetList'
 
 // Mercury exercises the whole detail pane: symbol header, associated
 // signs, both fact tiles, a description, and associated plants.
@@ -27,12 +27,12 @@ async function loadPlanet(slugName: string): Promise<PlanetData & { plants?: Pla
   return planet
 }
 
-// Mirrors the nested route structure from App.tsx: PlanetsView owns
+// Mirrors the nested route structure from App.tsx: PlanetList owns
 // /astrology/planets and renders PlanetDetailView through its outlet.
 function renderPlanets(initialEntry: string) {
   return renderWithRouter(
     <Routes>
-      <Route path="/astrology/planets" element={<PlanetsView />}>
+      <Route path="/astrology/planets" element={<PlanetList />}>
         <Route path=":slug" element={<PlanetDetailView />} />
       </Route>
       <Route path="/plants/:id" element={<PlantStub />} />

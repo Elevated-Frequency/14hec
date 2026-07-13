@@ -716,7 +716,7 @@ export default function HeadersSection() {
                 'Static PageTitle + subtitle. No icon, no badge.',
               ],
               [
-                <PageLink to="/astrology/planets/sun">PlanetsView (detail)</PageLink>,
+                <PageLink to="/astrology/planets/sun">PlanetList (detail)</PageLink>,
                 'Planet symbol (5xl) + PageTitle as h2 + associated signs text.',
               ],
               [

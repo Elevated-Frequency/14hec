@@ -66,7 +66,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
   )
 }
 
-export default function PlanetsView() {
+export default function PlanetList() {
   const [planets, setPlanets] = useState<PlanetData[]>([])
 
   useEffect(() => {
