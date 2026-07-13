@@ -7,13 +7,19 @@
 - ARCH: 3
 - FEAT: 1
 - IMPRV: 2
-- MAINT: 2
+- MAINT: 4
 - A11Y: 1
-- RFCTR: 2
+- RFCTR: 4
 - BUG: 1
 
 ## Log
 
+- 2026-07-13:06:00:07 — RFCTR-002 — done: 29 name-only renames — browse pages unified on *List, details on *Detail, ViewMode disambiguated, astro compute* vocabulary, dishonest helpers renamed; follow-ups MAINT-002, MAINT-003, RFCTR-003 filed
+- 2026-07-13:05:59:07 — RFCTR-003 — defined: unify or justify the two glyph-sampling implementations
+- 2026-07-13:05:59:06 — MAINT-003 — defined: home the astrology layout constants and toSlug
+- 2026-07-13:05:59:05 — MAINT-002 — defined: single source for planet optimal activities
+- 2026-07-13:05:31:47 — RFCTR-002 — started
+- 2026-07-13:04:52:08 — RFCTR-002 — defined: codebase-wide naming alignment to the two-vocabulary standard
 - 2026-07-12:18:14:21 — DSGN-002 — done: gold tone restored to three-stop sacred wash + glow + orb; sun/moon/rising tones adopted by natal results; form label tints freed from stylesheet-order conflict
 - 2026-07-12:17:58:18 — DSGN-002 — started
 - 2026-07-12:17:56:39 — DSGN-002 — defined: restore subject-tinted section gradients in detail layouts

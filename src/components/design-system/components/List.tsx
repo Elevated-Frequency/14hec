@@ -1,18 +1,18 @@
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-export interface ListItemViewModel {
+export interface RoutedListItem {
   id: string | number
   to: string
 }
 
-interface ListProps<T extends ListItemViewModel> {
+interface ListProps<T extends RoutedListItem> {
   items: T[]
   renderItem: (item: T) => ReactNode
   keyOf?: (item: T) => string | number
 }
 
-export function List<T extends ListItemViewModel>({
+export function List<T extends RoutedListItem>({
   items,
   renderItem,
   keyOf = (item) => item.id,

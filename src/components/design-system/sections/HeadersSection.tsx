@@ -141,8 +141,8 @@ const HERO_ORBS: OrbSwatch[] = [
 
 const TAILWIND_ORBS: OrbSwatch[] = [
   { label: 'botanical-500', color: '#3d8a5e', usage: 'PlantDetail (single orb)' },
-  { label: 'purple-500', color: '#a855f7', usage: 'HMBSView (top-right)' },
-  { label: 'rose-500', color: '#f43f5e', usage: 'HMBSView (bottom-left)' },
+  { label: 'purple-500', color: '#a855f7', usage: 'HMBSList (top-right)' },
+  { label: 'rose-500', color: '#f43f5e', usage: 'HMBSList (bottom-left)' },
   { label: 'botanical-300', color: '#8ac0a0', usage: 'Dashboard (top-right)' },
   { label: 'celestial-200', color: '#bcb8f9', usage: 'Dashboard (bottom-left)' },
 ]
@@ -258,7 +258,7 @@ export default function HeadersSection() {
               <strong className="text-earth-200 font-medium">Single</strong>{' '}
               (top-right) — PlantDetail.{' '}
               <strong className="text-earth-200 font-medium">Dual accent</strong>{' '}
-              (two different colors) — HMBSView, Dashboard.
+              (two different colors) — HMBSList, Dashboard.
             </p>
           </div>
 
@@ -440,7 +440,7 @@ export default function HeadersSection() {
                 'Category badge with ring styling, description. Two orbs colored by category.',
               ],
               [
-                <PageLink to="/hmbs">HMBSView</PageLink>,
+                <PageLink to="/hmbs">HMBSList</PageLink>,
                 'Fixed (rose + purple orbs)',
                 'Vertical 4-color gradient bar, title with text-gradient-hmbs, italic quote. Wrapped in catalog gutters.',
               ],
@@ -585,12 +585,12 @@ export default function HeadersSection() {
             columns={['Page', 'Title gradient', 'Customizations']}
             rows={[
               [
-                <PageLink to="/doctrine">DoctrineExplorer</PageLink>,
+                <PageLink to="/doctrine">DoctrineList</PageLink>,
                 <code key="g">text-gradient-gold</code>,
                 <>Notice with philosophy quote. Used as top of ListDetailLayout.</>,
               ],
               [
-                <PageLink to="/entheogens">EntheogenicGuide</PageLink>,
+                <PageLink to="/entheogens">EntheogenList</PageLink>,
                 <code key="c">text-gradient-celestial</code>,
                 <>Notice with safety advisory. Used as top of ListDetailLayout.</>,
               ],
@@ -716,11 +716,11 @@ export default function HeadersSection() {
                 'Static PageTitle + subtitle. No icon, no badge.',
               ],
               [
-                <PageLink to="/astrology/planets/sun">PlanetsView (detail)</PageLink>,
+                <PageLink to="/astrology/planets/sun">PlanetList (detail)</PageLink>,
                 'Planet symbol (5xl) + PageTitle as h2 + associated signs text.',
               ],
               [
-                <PageLink to="/astrology/signs/aries">SignsView (detail)</PageLink>,
+                <PageLink to="/astrology/signs/aries">SignList (detail)</PageLink>,
                 'Zodiac icon + PageTitle as h2 + element badge + modality badge + color chips.',
               ],
               [
@@ -812,12 +812,12 @@ export default function HeadersSection() {
             columns={['Page', 'Surface', 'Customizations']}
             rows={[
               [
-                <PageLink to="/journal">JournalView</PageLink>,
+                <PageLink to="/journal">JournalEntryDetail</PageLink>,
                 <code key="s1">card</code>,
                 'Heading title, metadata row (date, plant, mood, season). Optional "Guided by" inset card. divider-gradient at bottom.',
               ],
               [
-                <PageLink to="/collections">CollectionsView</PageLink>,
+                <PageLink to="/collections">CollectionDetail</PageLink>,
                 <code key="s2">rounded-2xl</code>,
                 'Icon (3xl, 50% opacity) + PageTitle in collection color, description, plant count. Edit/Delete actions. Color-themed gradient.',
               ],

@@ -148,7 +148,7 @@ function ListPane({
   )
 }
 
-export default function DoctrineExplorer() {
+export default function DoctrineList() {
   const [teachings, setTeachings] = useState<PlantTeachingWithPlant[]>([])
   const detail = useOutlet()
   const { pathname, search } = useLocation()

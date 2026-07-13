@@ -60,7 +60,7 @@ function getNextId(): number {
   return next
 }
 
-function touchCollection(id: number): void {
+function markCollectionUpdated(id: number): void {
   const rows = readCollections()
   const row = rows.find(r => r.id === id)
   if (!row) return
@@ -162,7 +162,7 @@ export const collectionsStore = {
       })
       writeCollectionPlants(rows)
     }
-    touchCollection(collectionId)
+    markCollectionUpdated(collectionId)
     return { success: true }
   },
 
@@ -172,7 +172,7 @@ export const collectionsStore = {
         cp => !(cp.collection_id === collectionId && cp.plant_id === plantId)
       )
     )
-    touchCollection(collectionId)
+    markCollectionUpdated(collectionId)
     return { success: true }
   },
 

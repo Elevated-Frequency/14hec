@@ -35,8 +35,8 @@ export interface InlineHeaderProps {
  * trailing actions. The lightest-weight header — used where the page
  * content itself provides visual weight.
  *
- * Used by: PreparationDetail, PlanetaryTiming, PlanetsView detail,
- * SignsView detail, DoctrineDetail.
+ * Used by: PreparationDetail, PlanetaryTiming, PlanetList detail,
+ * SignList detail, DoctrineDetail.
  *
  * @example
  * <InlineHeader icon={<span className="text-5xl">☉</span>} title="Sun" as="h2">

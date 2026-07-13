@@ -2,7 +2,7 @@ import { useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { PlanetVisual } from './planetConfig'
-import { prepareGlyphProfile, type GlyphProfile } from './glyphSampler'
+import { prepareGlyphProfile, type GlyphProfile } from './glyphProfile'
 
 export const WIND_ENABLED = true
 

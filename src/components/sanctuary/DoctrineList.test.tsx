@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
-import DoctrineExplorer from './DoctrineExplorer'
+import DoctrineList from './DoctrineList'
 import DoctrineDetail from './DoctrineDetail'
 import {
   MobileTopBarProvider,
@@ -30,7 +30,7 @@ function renderDoctrineRoutes(initialEntry: string) {
       <LocationProbe />
       <BackProbe />
       <Routes>
-        <Route path="/doctrine" element={<DoctrineExplorer />}>
+        <Route path="/doctrine" element={<DoctrineList />}>
           <Route path=":plantId" element={<DoctrineDetail />} />
         </Route>
       </Routes>
@@ -43,7 +43,7 @@ function probe() {
   return screen.getByTestId('location-probe').textContent ?? ''
 }
 
-describe('DoctrineExplorer', () => {
+describe('DoctrineList', () => {
   it('renders the page title and the empty state on the index route', async () => {
     renderDoctrineRoutes('/doctrine')
 

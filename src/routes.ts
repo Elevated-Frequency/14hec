@@ -4,7 +4,7 @@ export const routes = {
   ailments: '/ailments',
   wellness: '/wellness',
   preparations: '/preparations',
-  entheogenic: '/entheogens',
+  entheogens: '/entheogens',
   'body-systems': '/body-systems',
   collections: '/collections',
   astrology: '/astrology/signs',

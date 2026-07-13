@@ -63,7 +63,7 @@ function groupByBodySystem(items: Ailment[]) {
   return [...map.entries()].sort(([a], [b]) => a.localeCompare(b))
 }
 
-export default function AilmentNavigator() {
+export default function AilmentList() {
   const [all, setAll] = useState<Ailment[]>([])
   const { values, setValue, clear, hasActiveFilters, linkToChild } =
     useCollectionFilters(FILTERS)

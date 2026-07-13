@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import Text from '@/components/design-system/atoms/Text'
 import Notice from '@/components/design-system/components/Notice'
-import { getPlanetaryTiming } from '@/lib/astro'
+import { computePlanetaryTiming } from '@/lib/astro'
 import type { PlanetaryHour } from '@/lib/astro'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import PageLayout from '@/components/design-system/layouts/PageLayout'
@@ -118,7 +118,7 @@ export default function PlanetaryTiming() {
     : DEFAULT_COORDS
 
   const timing = useMemo(
-    () => getPlanetaryTiming(currentTime, coords.latitude, coords.longitude),
+    () => computePlanetaryTiming(currentTime, coords.latitude, coords.longitude),
     [currentTime, coords.latitude, coords.longitude]
   )
 

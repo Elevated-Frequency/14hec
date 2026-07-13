@@ -43,7 +43,7 @@ function getNextId(): number {
   return next
 }
 
-function enrichEntry(e: StoredEntry): JournalEntry {
+function toJournalEntry(e: StoredEntry): JournalEntry {
   const plant = e.plant_id ? plantById.get(e.plant_id) : null
   const prompt = e.prompt_id ? promptById.get(e.prompt_id) : null
   return {
@@ -75,7 +75,7 @@ export const journalStore = {
       return b.created_at.localeCompare(a.created_at)
     })
 
-    return entries.map(enrichEntry)
+    return entries.map(toJournalEntry)
   },
 
   createEntry(entry: {

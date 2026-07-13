@@ -2,7 +2,7 @@ import { useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { PlanetVisual, RingConfig, SatelliteConfig } from './planetConfig'
-import { prepareGlyphProfile, sampleFromProfile } from './glyphSampler'
+import { prepareGlyphProfile, sampleFromProfile } from './glyphProfile'
 
 const GLYPH_SCALE_RATIO = 0.85
 const MORPH_LAMBDA = 7

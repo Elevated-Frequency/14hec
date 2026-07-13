@@ -15,11 +15,11 @@ import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatL
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import { allPlanets, type PlanetVisual } from '@/components/design-system/components/planet/planetConfig'
 import {
-  ASTROLOGY_LIST_WIDTH,
-  ASTROLOGY_TOP_INSET,
+  SIDEBAR_WIDTH_CLASS,
+  TOP_INSET_CLASS,
   AssociatedPlants,
-  slug,
-} from './AstrologyShared'
+  toSlug,
+} from './AssociatedPlants'
 
 // Planet name → PlanetVisual config. Visual configs live alongside the
 // tile, so list rendering reads them directly without going through the
@@ -38,7 +38,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
       .filter((p): p is PlanetData => p !== undefined)
   }, [planets])
 
-  // Same pattern as SignsList — read the active slug off the child route
+  // Same pattern as SignList — read the active slug off the child route
   // directly since :slug isn't on this component's params hierarchy.
   const match = useMatch('/astrology/planets/:slug')
   const activeSlug = match?.params.slug?.toLowerCase()
@@ -48,7 +48,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
       {ordered.map((planet) => {
         const config = PLANET_CONFIG[planet.name]
         if (!config) return null
-        const tileSlug = slug(planet.name)
+        const tileSlug = toSlug(planet.name)
         return (
           <li key={planet.id}>
             <PlanetFlatListRow
@@ -66,7 +66,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
   )
 }
 
-export default function PlanetsView() {
+export default function PlanetList() {
   const [planets, setPlanets] = useState<PlanetData[]>([])
 
   useEffect(() => {
@@ -82,19 +82,19 @@ export default function PlanetsView() {
           message="Select a planet to view its correspondences."
         />
       }
-      sidebarWidthClass={ASTROLOGY_LIST_WIDTH}
-      topInset={ASTROLOGY_TOP_INSET}
+      sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
+      topInset={TOP_INSET_CLASS}
     />
   )
 }
 
 type PlanetFullDetail = PlanetData & { plants?: Plant[] }
 
-export function PlanetDetailView() {
+export function PlanetDetail() {
   const { slug: planetSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const planets = await api.getPlanets()
-    const target = planets.find((p) => slug(p.name) === planetSlug?.toLowerCase())
+    const target = planets.find((p) => toSlug(p.name) === planetSlug?.toLowerCase())
     if (target === undefined) return null
     return api.getPlanetById(target.id)
   }, [planetSlug])

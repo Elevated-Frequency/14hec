@@ -4,14 +4,14 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
-import CollectionsView from './CollectionsView'
+import CollectionDetail from './CollectionDetail'
 
 function renderDetail(id: number) {
   return renderWithRouter(
     <Routes>
       <Route path="/collections" element={<h1>Collections List Stub</h1>} />
-      <Route path="/collections/:id" element={<CollectionsView />} />
-      <Route path="/collections/:id/edit" element={<CollectionsView />} />
+      <Route path="/collections/:id" element={<CollectionDetail />} />
+      <Route path="/collections/:id/edit" element={<CollectionDetail />} />
       <Route path="/plants" element={<h1>Plant List Stub</h1>} />
     </Routes>,
     { initialEntries: [`/collections/${id}`] },
@@ -28,7 +28,7 @@ async function seedCollection() {
   return id
 }
 
-describe('CollectionsView — detail mode', () => {
+describe('CollectionDetail — detail mode', () => {
   it('renders the collection name, description, and plant count', async () => {
     const id = await seedCollection()
     renderDetail(id)

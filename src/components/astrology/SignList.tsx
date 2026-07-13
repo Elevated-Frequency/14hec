@@ -16,11 +16,11 @@ import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListD
 import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import {
-  ASTROLOGY_LIST_WIDTH,
-  ASTROLOGY_TOP_INSET,
+  SIDEBAR_WIDTH_CLASS,
+  TOP_INSET_CLASS,
   AssociatedPlants,
-  slug,
-} from './AstrologyShared'
+  toSlug,
+} from './AssociatedPlants'
 
 function SignsList({ signs }: { signs: ZodiacSign[] }) {
   // The list lives in the parent route's element, so :slug isn't on the
@@ -36,7 +36,7 @@ function SignsList({ signs }: { signs: ZodiacSign[] }) {
           ZodiacSymbol[sign.name as keyof typeof ZodiacSymbol]
         if (!IconComp) return null
         const tintHex = sign.power_colors[0]?.hex
-        const tileSlug = slug(sign.name)
+        const tileSlug = toSlug(sign.name)
         return (
           <li key={sign.id}>
             <FlatListRow
@@ -60,7 +60,7 @@ function SignsList({ signs }: { signs: ZodiacSign[] }) {
   )
 }
 
-export default function SignsView() {
+export default function SignList() {
   const [signs, setSigns] = useState<ZodiacSign[]>([])
 
   useEffect(() => {
@@ -76,8 +76,8 @@ export default function SignsView() {
           message="Select a zodiac sign to view its correspondences."
         />
       }
-      sidebarWidthClass={ASTROLOGY_LIST_WIDTH}
-      topInset={ASTROLOGY_TOP_INSET}
+      sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
+      topInset={TOP_INSET_CLASS}
     />
   )
 }
@@ -103,11 +103,11 @@ function PowerColorChip({ name, hex }: { name: string; hex: string }) {
 
 type SignDetail = ZodiacSign & { plants?: Plant[] }
 
-export function SignDetailView() {
+export function SignDetail() {
   const { slug: signSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const signs = await api.getZodiacSigns()
-    const target = signs.find((s) => slug(s.name) === signSlug?.toLowerCase())
+    const target = signs.find((s) => toSlug(s.name) === signSlug?.toLowerCase())
     if (target === undefined) return null
     return api.getZodiacSignById(target.id)
   }, [signSlug])

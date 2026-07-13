@@ -30,8 +30,8 @@ const ELEMENT_OPTIONS = [
 ]
 
 function buildFilters(
-  planets: PlanetData[],
-  signs: ZodiacSign[],
+  planetOptions: PlanetData[],
+  signOptions: ZodiacSign[],
 ): CatalogFilter[] {
   return [
     { kind: 'search', key: 'q', placeholder: 'Search by name…', label: 'Search' },
@@ -42,7 +42,7 @@ function buildFilters(
       label: 'Planet',
       options: [
         { value: '', label: 'All planets' },
-        ...planets.map((p) => ({ value: p.name, label: `${p.symbol} ${p.name}` })),
+        ...planetOptions.map((p) => ({ value: p.name, label: `${p.symbol} ${p.name}` })),
       ],
     },
     {
@@ -51,7 +51,7 @@ function buildFilters(
       label: 'Zodiac sign',
       options: [
         { value: '', label: 'All signs' },
-        ...signs.map((s) => ({ value: s.name, label: `${s.symbol} ${s.name}` })),
+        ...signOptions.map((s) => ({ value: s.name, label: `${s.symbol} ${s.name}` })),
       ],
     },
     { kind: 'select', key: 'element', label: 'Element', options: ELEMENT_OPTIONS },
@@ -69,21 +69,21 @@ function valuesToApiFilters(values: Record<string, string>) {
 }
 
 export default function PlantList() {
-  const [planets, setPlanets] = useState<PlanetData[]>([])
-  const [signs, setSigns] = useState<ZodiacSign[]>([])
+  const [planetOptions, setPlanetOptions] = useState<PlanetData[]>([])
+  const [signOptions, setSignOptions] = useState<ZodiacSign[]>([])
   const [total, setTotal] = useState(0)
   const [plants, setPlants] = useState<Plant[]>([])
 
   const filterConfig = useMemo(
-    () => buildFilters(planets, signs),
-    [planets, signs],
+    () => buildFilters(planetOptions, signOptions),
+    [planetOptions, signOptions],
   )
   const { values, setValue, clear, hasActiveFilters, linkToChild } =
     useCollectionFilters(filterConfig)
 
   useEffect(() => {
-    api.getPlanets().then(setPlanets)
-    api.getZodiacSigns().then(setSigns)
+    api.getPlanets().then(setPlanetOptions)
+    api.getZodiacSigns().then(setSignOptions)
     api.getPlants().then((p) => setTotal(p.length))
   }, [])
 

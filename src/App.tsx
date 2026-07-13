@@ -4,33 +4,33 @@ import Layout from './components/layout/Layout'
 import Dashboard from './components/Dashboard'
 import PlantList from './components/plants/PlantList'
 import PlantDetail from './components/plants/PlantDetail'
-import AilmentNavigator from './components/ailments/AilmentNavigator'
+import AilmentList from './components/ailments/AilmentList'
 import AilmentDetail from './components/ailments/AilmentDetail'
 import AstrologyShell from './components/astrology/AstrologyShell'
-import SignsView, { SignDetailView } from './components/astrology/SignsView'
-import PlanetsView, { PlanetDetailView } from './components/astrology/PlanetsView'
+import SignList, { SignDetail } from './components/astrology/SignList'
+import PlanetList, { PlanetDetail } from './components/astrology/PlanetList'
 import NatalInput from './components/astrology/NatalInput'
 import PlanetaryTiming from './components/astrology/PlanetaryTiming'
 import PlanetaryTimingDetail from './components/astrology/PlanetaryTimingDetail'
 import PreparationList from './components/preparations/PreparationList'
 import PreparationDetail from './components/preparations/PreparationDetail'
 import CrossReference from './components/crossref/CrossReference'
-import EntheogenicGuide from './components/plants/EntheogenicGuide'
+import EntheogenList from './components/plants/EntheogenList'
 import EntheogenicPlantDetail from './components/plants/EntheogenicPlantDetail'
 import EntheogenicProtocolDetail from './components/plants/EntheogenicProtocolDetail'
-import HMBSView from './components/sanctuary/HMBSView'
+import HMBSList from './components/sanctuary/HMBSList'
 import HMBSDomainDetail from './components/sanctuary/HMBSDomainDetail'
 import SeasonalList from './components/sanctuary/SeasonalList'
 import SeasonalDetail from './components/sanctuary/SeasonalDetail'
-import DoctrineExplorer from './components/sanctuary/DoctrineExplorer'
+import DoctrineList from './components/sanctuary/DoctrineList'
 import DoctrineDetail from './components/sanctuary/DoctrineDetail'
 import BodySystemsList from './components/bodysystems/BodySystemsList'
 import BodySystemsDetail from './components/bodysystems/BodySystemsDetail'
 import JournalList from './components/journal/JournalList'
-import JournalView from './components/journal/JournalView'
+import JournalEntryDetail from './components/journal/JournalEntryDetail'
 import CollectionsList from './components/collections/CollectionsList'
-import CollectionsView from './components/collections/CollectionsView'
-import WellnessNavigator from './components/wellness/WellnessNavigator'
+import CollectionDetail from './components/collections/CollectionDetail'
+import WellnessList from './components/wellness/WellnessList'
 import WellnessDetail from './components/wellness/WellnessDetail'
 import DisclaimerModal from './components/common/DisclaimerModal'
 import UpdateBanner from './components/common/UpdateBanner'
@@ -73,7 +73,7 @@ export default function App() {
           </Route>
 
           <Route path="/ailments">
-            <Route index element={<AilmentNavigator />} />
+            <Route index element={<AilmentList />} />
             <Route path=":id" element={<AilmentDetail />} />
           </Route>
 
@@ -88,12 +88,12 @@ export default function App() {
           </Route>
 
           <Route path="/wellness">
-            <Route index element={<WellnessNavigator />} />
+            <Route index element={<WellnessList />} />
             <Route path=":id" element={<WellnessDetail />} />
           </Route>
 
           <Route path="/hmbs">
-            <Route index element={<HMBSView />} />
+            <Route index element={<HMBSList />} />
             <Route path=":domain" element={<HMBSDomainDetail />} />
           </Route>
 
@@ -104,22 +104,22 @@ export default function App() {
 
           <Route path="/journal">
             <Route index element={<JournalList />} />
-            <Route path="new" element={<JournalView />} />
-            <Route path=":id" element={<JournalView />} />
+            <Route path="new" element={<JournalEntryDetail />} />
+            <Route path=":id" element={<JournalEntryDetail />} />
           </Route>
 
           <Route path="/collections">
             <Route index element={<CollectionsList />} />
-            <Route path="new" element={<CollectionsView />} />
-            <Route path=":id" element={<CollectionsView />} />
-            <Route path=":id/edit" element={<CollectionsView />} />
+            <Route path="new" element={<CollectionDetail />} />
+            <Route path=":id" element={<CollectionDetail />} />
+            <Route path=":id/edit" element={<CollectionDetail />} />
           </Route>
 
-          <Route path="/doctrine" element={<DoctrineExplorer />}>
+          <Route path="/doctrine" element={<DoctrineList />}>
             <Route path=":plantId" element={<DoctrineDetail />} />
           </Route>
 
-          <Route path="/entheogens" element={<EntheogenicGuide />}>
+          <Route path="/entheogens" element={<EntheogenList />}>
             <Route path="plants/:id" element={<EntheogenicPlantDetail />} />
             <Route path="protocols/:slug" element={<EntheogenicProtocolDetail />} />
           </Route>
@@ -127,11 +127,11 @@ export default function App() {
           <Route path="/astrology">
             <Route element={<AstrologyShell />}>
               <Route index element={<Navigate to="/astrology/signs" replace />} />
-              <Route path="signs" element={<SignsView />}>
-                <Route path=":slug" element={<SignDetailView />} />
+              <Route path="signs" element={<SignList />}>
+                <Route path=":slug" element={<SignDetail />} />
               </Route>
-              <Route path="planets" element={<PlanetsView />}>
-                <Route path=":slug" element={<PlanetDetailView />} />
+              <Route path="planets" element={<PlanetList />}>
+                <Route path=":slug" element={<PlanetDetail />} />
               </Route>
             </Route>
             <Route path="natal-chart" element={<NatalInput />} />

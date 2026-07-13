@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react'
 import { renderWithRouter } from '@/test/render'
 import { findProtocolBySlug } from './entheogenicProtocols'
 import type { JourneyProtocol } from './entheogenicProtocols'
-import EntheogenicGuide from './EntheogenicGuide'
+import EntheogenList from './EntheogenList'
 import EntheogenicProtocolDetail from './EntheogenicProtocolDetail'
 
 const PROTOCOL_SLUG = 'integration'
@@ -20,7 +20,7 @@ function loadProtocol(slug: string): JourneyProtocol {
 function renderGuide(initialEntry: string) {
   return renderWithRouter(
     <Routes>
-      <Route path="/entheogens" element={<EntheogenicGuide />}>
+      <Route path="/entheogens" element={<EntheogenList />}>
         <Route path="protocols/:slug" element={<EntheogenicProtocolDetail />} />
       </Route>
     </Routes>,

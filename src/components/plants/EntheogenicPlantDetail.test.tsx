@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
 import type { PlantDetail as PlantDetailType } from '@/types'
-import EntheogenicGuide from './EntheogenicGuide'
+import EntheogenList from './EntheogenList'
 import EntheogenicPlantDetail from './EntheogenicPlantDetail'
 
 // Plant 42 is Jurema in the seed data — an entheogenic plant with
@@ -29,7 +29,7 @@ async function loadPlant(id: number): Promise<PlantDetailType> {
 function renderGuide(initialEntry: string) {
   return renderWithRouter(
     <Routes>
-      <Route path="/entheogens" element={<EntheogenicGuide />}>
+      <Route path="/entheogens" element={<EntheogenList />}>
         <Route path="plants/:id" element={<EntheogenicPlantDetail />} />
       </Route>
       <Route path="/plants/:id" element={<FullProfileStub />} />
