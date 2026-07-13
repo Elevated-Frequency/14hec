@@ -105,7 +105,7 @@ export const preparations: PreparationRow[] = (preparationsRaw as any[]).map((p,
 const prepByName = new Map(preparations.map(p => [p.name.toLowerCase(), p]))
 const prepById = new Map(preparations.map(p => [p.id, p]))
 
-function findPrep(name: string): PreparationRow | undefined {
+function findPreparationByName(name: string): PreparationRow | undefined {
   const lower = name.toLowerCase()
   for (const [key, val] of prepByName) {
     if (key.includes(lower) || lower.includes(key)) return val
@@ -278,7 +278,7 @@ for (let i = 0; i < (plantsRaw as any[]).length; i++) {
       const ailment = ailmentByName.get(assoc.ailment)
       if (ailment) {
         const plantPartId = assoc.plant_part ? (partIds[assoc.plant_part] ?? null) : null
-        const prep = assoc.preparation ? findPrep(assoc.preparation) : undefined
+        const prep = assoc.preparation ? findPreparationByName(assoc.preparation) : undefined
         plantAilments.push({
           id: plantAilmentIdCounter++,
           plant_id: plantId,
