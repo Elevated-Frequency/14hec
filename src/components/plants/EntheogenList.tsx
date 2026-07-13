@@ -109,7 +109,7 @@ function ListPane({
   )
 }
 
-export default function EntheogenicGuide() {
+export default function EntheogenList() {
   const [plants, setPlants] = useState<Plant[]>([])
   const detail = useOutlet()
   const { pathname, search } = useLocation()

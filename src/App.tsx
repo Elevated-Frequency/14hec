@@ -15,7 +15,7 @@ import PlanetaryTimingDetail from './components/astrology/PlanetaryTimingDetail'
 import PreparationList from './components/preparations/PreparationList'
 import PreparationDetail from './components/preparations/PreparationDetail'
 import CrossReference from './components/crossref/CrossReference'
-import EntheogenicGuide from './components/plants/EntheogenicGuide'
+import EntheogenList from './components/plants/EntheogenList'
 import EntheogenicPlantDetail from './components/plants/EntheogenicPlantDetail'
 import EntheogenicProtocolDetail from './components/plants/EntheogenicProtocolDetail'
 import HMBSList from './components/sanctuary/HMBSList'
@@ -119,7 +119,7 @@ export default function App() {
             <Route path=":plantId" element={<DoctrineDetail />} />
           </Route>
 
-          <Route path="/entheogens" element={<EntheogenicGuide />}>
+          <Route path="/entheogens" element={<EntheogenList />}>
             <Route path="plants/:id" element={<EntheogenicPlantDetail />} />
             <Route path="protocols/:slug" element={<EntheogenicProtocolDetail />} />
           </Route>

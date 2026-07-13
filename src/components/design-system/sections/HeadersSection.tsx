@@ -590,7 +590,7 @@ export default function HeadersSection() {
                 <>Notice with philosophy quote. Used as top of ListDetailLayout.</>,
               ],
               [
-                <PageLink to="/entheogens">EntheogenicGuide</PageLink>,
+                <PageLink to="/entheogens">EntheogenList</PageLink>,
                 <code key="c">text-gradient-celestial</code>,
                 <>Notice with safety advisory. Used as top of ListDetailLayout.</>,
               ],

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
-import EntheogenicGuide from './EntheogenicGuide'
+import EntheogenList from './EntheogenList'
 import EntheogenicPlantDetail from './EntheogenicPlantDetail'
 import EntheogenicProtocolDetail from './EntheogenicProtocolDetail'
 import { INTEGRATION_PROTOCOLS } from './entheogenicProtocols'
@@ -13,7 +13,7 @@ import { INTEGRATION_PROTOCOLS } from './entheogenicProtocols'
 function renderEntheogenicRoutes(initialEntry: string) {
   return renderWithRouter(
     <Routes>
-      <Route path="/entheogens" element={<EntheogenicGuide />}>
+      <Route path="/entheogens" element={<EntheogenList />}>
         <Route path="plants/:id" element={<EntheogenicPlantDetail />} />
         <Route path="protocols/:slug" element={<EntheogenicProtocolDetail />} />
       </Route>
@@ -22,7 +22,7 @@ function renderEntheogenicRoutes(initialEntry: string) {
   )
 }
 
-describe('EntheogenicGuide', () => {
+describe('EntheogenList', () => {
   it('shows the empty state on the index route and swaps to plant detail when a plant link is clicked', async () => {
     const entheogenicPlants = await api.getPlants({ category: 'entheogenic' })
     const [plant] = entheogenicPlants
