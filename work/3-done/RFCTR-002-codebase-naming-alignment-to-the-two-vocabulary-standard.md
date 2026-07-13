@@ -1,7 +1,7 @@
 ---
 id: RFCTR-002
 type: refactor
-status: open
+status: resolved
 created: 2026-07-13
 ---
 
@@ -86,3 +86,5 @@ Non-naming issues discovered, to route to /work-scope as future work:
 3. AssociatedPlants.tsx (né AstrologyShared) still carries layout constants + a slug util alongside the component — misplaced members.
 
 Test strategy: renames are behavior-preserving; the existing 531-test suite is the characterization net. Per commit: `tsc -b` (type-checks all of src incl. tests) + colocated tests; full suite at milestones and at the end.
+
+Resolution 2026-07-13: all 29 renames landed, one commit each (2222220…d314aec on jonathan/rfctr-002-naming). Full suite green (531/531), production build green, no URL changes. Remaining "Doctrine Explorer"/"Entheogenic Guide"/"Seasonal Guide" occurrences are UI display strings and docs — intentionally preserved. Follow-ups filed: MAINT-002 (getOptimalActivities duplication), MAINT-003 (home the astrology layout constants + toSlug), RFCTR-003 (unify or justify the two glyph-sampling implementations).
