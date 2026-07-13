@@ -1,8 +1,9 @@
 ---
 id: ARCH-002
 type: architecture
-status: open
+status: resolved
 created: 2026-07-12
+resolved: 2026-07-12
 ---
 
 # ARCH-002: domain-shaped nested routes with design-system-owned page layout
@@ -49,6 +50,39 @@ flowchart TD
 - The gutter values PageGutter applies (PageGutter.tsx:15) and the width caps detail views self-apply (max-w-4xl/5xl) could both be absorbed by one design-system page-layout primitive so a view is self-sufficient wherever it is routed.
 - Constraint: URL paths must not change — the PWA's links are shareable.
 - While in there, verify scroll-reset behavior per route: ScrollToTop scrolls window (App.tsx:45-51) but Layout's inner div owns overflow (Layout.tsx:69) — possibly stale.
+
+## Working
+
+Resolved 2026-07-12. Safety net first: `src/App.routes.test.tsx` — 19 smoke
+tests rendering the full App at every canonical URL, written green against the
+old tree, kept green through the restructure (the URL contract is the PWA's
+shareable surface).
+
+The layout-ownership contract, as built:
+- `design-system/layouts/PageLayout` owns the standard page chrome (the old
+  PageGutter gutter + a per-view `width` cap: 4xl/5xl/6xl/7xl, literal classes
+  for the Tailwind scanner). Views render exactly one of: PageLayout, or a
+  viewport-owning canonical layout (CatalogLayout / TableLayout /
+  ListDetailLayout). Route position carries no styling.
+- All 14 former PageGutter views now render PageLayout themselves: Dashboard
+  (6xl), the seven detail routes (4xl/5xl, wrapping their ResourceBoundary so
+  loading/missing/failed get the same chrome), HMBS/Seasonal details (default),
+  Journal/Collections (5xl), DesignSystem (5xl), PlanetsSpike (default).
+- App.tsx is domain-shaped: one nested group per feature (plants, ailments,
+  body-systems, preparations, wellness, hmbs, seasonal, journal, collections,
+  doctrine, entheogens, astrology — including natal-chart and planetary-timing
+  under /astrology — crossref, design-system incl. demo layouts, spike).
+  PageGutter is deleted; the grep returns nothing. URL paths unchanged.
+- Scroll-reset was indeed stale, as flagged: ScrollToTop scrolled the window,
+  which never scrolls (the shell is h-screen overflow-hidden). The reset moved
+  into Layout, which owns the scroll pane — it zeroes `scrollTop` on pathname
+  change. ScrollToTop is gone.
+- Catalog: new "Page" subsection in Layouts documents the contract;
+  CatalogLayout/TableLayout docstrings now name PageLayout as their
+  gutter-owning sibling instead of referencing PageGutter.
+
+524 tests green (up from 502: +19 route smoke, +3 PageLayout); production
+build clean.
 
 ## Related work
 - DSGN-001 (work/3-done) — commits 34bfbfb…4fdd6e5
