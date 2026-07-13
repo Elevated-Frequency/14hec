@@ -14,7 +14,7 @@ export interface CardHeaderProps {
    * Card surface class. Controls radius, padding, and base visual
    * treatment. Default `'rounded-2xl'`.
    *
-   * Common values: `'card'` (JournalView), `'card-glow-celestial'`
+   * Common values: `'card'` (JournalEntryDetail), `'card-glow-celestial'`
    * (PlanetaryTimingDetail), `'rounded-2xl'` (CollectionsView).
    */
   surface?: string
@@ -46,7 +46,7 @@ export interface CardHeaderProps {
  * Provides visual weight without the full hero treatment. Each
  * consumer picks its own card surface, gradient, and metadata layout.
  *
- * Used by: JournalView, CollectionsView, PlanetaryTimingDetail.
+ * Used by: JournalEntryDetail, CollectionsView, PlanetaryTimingDetail.
  *
  * @example
  * <CardHeader

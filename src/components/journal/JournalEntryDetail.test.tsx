@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
-import JournalView from './JournalView'
+import JournalEntryDetail from './JournalEntryDetail'
 
 function renderEntry(id: number) {
   return renderWithRouter(
     <Routes>
       <Route path="/journal" element={<h1>Journal List Stub</h1>} />
-      <Route path="/journal/:id" element={<JournalView />} />
+      <Route path="/journal/:id" element={<JournalEntryDetail />} />
     </Routes>,
     { initialEntries: [`/journal/${id}`] },
   )
@@ -30,7 +30,7 @@ async function seedEntry() {
   return entry
 }
 
-describe('JournalView — view mode', () => {
+describe('JournalEntryDetail — view mode', () => {
   it('renders the entry title, content, mood, and season', async () => {
     const entry = await seedEntry()
     renderEntry(entry.id)

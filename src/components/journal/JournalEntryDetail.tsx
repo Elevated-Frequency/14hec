@@ -74,7 +74,7 @@ function formatDate(dateStr: string): string {
   })
 }
 
-export default function JournalView() {
+export default function JournalEntryDetail() {
   const navigate = useNavigate()
   const { id: idParam } = useParams<{ id?: string }>()
   const { pathname } = useLocation()

@@ -812,7 +812,7 @@ export default function HeadersSection() {
             columns={['Page', 'Surface', 'Customizations']}
             rows={[
               [
-                <PageLink to="/journal">JournalView</PageLink>,
+                <PageLink to="/journal">JournalEntryDetail</PageLink>,
                 <code key="s1">card</code>,
                 'Heading title, metadata row (date, plant, mood, season). Optional "Guided by" inset card. divider-gradient at bottom.',
               ],

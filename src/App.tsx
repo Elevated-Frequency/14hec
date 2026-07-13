@@ -27,7 +27,7 @@ import DoctrineDetail from './components/sanctuary/DoctrineDetail'
 import BodySystemsList from './components/bodysystems/BodySystemsList'
 import BodySystemsDetail from './components/bodysystems/BodySystemsDetail'
 import JournalList from './components/journal/JournalList'
-import JournalView from './components/journal/JournalView'
+import JournalEntryDetail from './components/journal/JournalEntryDetail'
 import CollectionsList from './components/collections/CollectionsList'
 import CollectionsView from './components/collections/CollectionsView'
 import WellnessList from './components/wellness/WellnessList'
@@ -104,8 +104,8 @@ export default function App() {
 
           <Route path="/journal">
             <Route index element={<JournalList />} />
-            <Route path="new" element={<JournalView />} />
-            <Route path=":id" element={<JournalView />} />
+            <Route path="new" element={<JournalEntryDetail />} />
+            <Route path=":id" element={<JournalEntryDetail />} />
           </Route>
 
           <Route path="/collections">
