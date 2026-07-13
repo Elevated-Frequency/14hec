@@ -22,7 +22,7 @@ import HMBSList from './components/sanctuary/HMBSList'
 import HMBSDomainDetail from './components/sanctuary/HMBSDomainDetail'
 import SeasonalList from './components/sanctuary/SeasonalList'
 import SeasonalDetail from './components/sanctuary/SeasonalDetail'
-import DoctrineExplorer from './components/sanctuary/DoctrineExplorer'
+import DoctrineList from './components/sanctuary/DoctrineList'
 import DoctrineDetail from './components/sanctuary/DoctrineDetail'
 import BodySystemsList from './components/bodysystems/BodySystemsList'
 import BodySystemsDetail from './components/bodysystems/BodySystemsDetail'
@@ -115,7 +115,7 @@ export default function App() {
             <Route path=":id/edit" element={<CollectionsView />} />
           </Route>
 
-          <Route path="/doctrine" element={<DoctrineExplorer />}>
+          <Route path="/doctrine" element={<DoctrineList />}>
             <Route path=":plantId" element={<DoctrineDetail />} />
           </Route>
 

@@ -585,7 +585,7 @@ export default function HeadersSection() {
             columns={['Page', 'Title gradient', 'Customizations']}
             rows={[
               [
-                <PageLink to="/doctrine">DoctrineExplorer</PageLink>,
+                <PageLink to="/doctrine">DoctrineList</PageLink>,
                 <code key="g">text-gradient-gold</code>,
                 <>Notice with philosophy quote. Used as top of ListDetailLayout.</>,
               ],

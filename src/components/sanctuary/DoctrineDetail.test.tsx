@@ -17,8 +17,8 @@ async function loadTeaching(): Promise<PlantTeachingWithPlant> {
 }
 
 // Mirrors the nested route structure from App.tsx: DoctrineDetail renders
-// through /doctrine's outlet (DoctrineExplorer itself is exercised by
-// DoctrineExplorer.test.tsx, so a bare outlet stands in for it here).
+// through /doctrine's outlet (DoctrineList itself is exercised by
+// DoctrineList.test.tsx, so a bare outlet stands in for it here).
 function renderDetail(initialEntry: string) {
   return renderWithRouter(
     <Routes>

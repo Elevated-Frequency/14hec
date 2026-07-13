@@ -355,7 +355,7 @@ the same earth-toned span.
 **8. Tabs / pills.**
 A canonical `<Tabs>` (and/or `<Pills>`) covers all tabbed and pill-toggle
 surfaces. The four current hand-rolled implementations (EntheogenicGuide,
-AstrologyView, DoctrineExplorer, HMBSList) are replaced by it. Keyboard
+AstrologyView, DoctrineList, HMBSList) are replaced by it. Keyboard
 navigation, ARIA roles, and active-state styling are defined once and
 inherited everywhere.
 

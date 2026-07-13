@@ -26,7 +26,7 @@ export interface BrandedTopBarProps {
  * and an optional Notice or callout below. No count badge, no back
  * link, no actions — the branded register carries the weight.
  *
- * Used by: DoctrineExplorer, EntheogenicGuide.
+ * Used by: DoctrineList, EntheogenicGuide.
  *
  * @example
  * <BrandedTopBar
