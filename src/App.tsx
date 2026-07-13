@@ -7,7 +7,7 @@ import PlantDetail from './components/plants/PlantDetail'
 import AilmentList from './components/ailments/AilmentList'
 import AilmentDetail from './components/ailments/AilmentDetail'
 import AstrologyShell from './components/astrology/AstrologyShell'
-import SignsView, { SignDetailView } from './components/astrology/SignsView'
+import SignList, { SignDetailView } from './components/astrology/SignList'
 import PlanetsView, { PlanetDetailView } from './components/astrology/PlanetsView'
 import NatalInput from './components/astrology/NatalInput'
 import PlanetaryTiming from './components/astrology/PlanetaryTiming'
@@ -127,7 +127,7 @@ export default function App() {
           <Route path="/astrology">
             <Route element={<AstrologyShell />}>
               <Route index element={<Navigate to="/astrology/signs" replace />} />
-              <Route path="signs" element={<SignsView />}>
+              <Route path="signs" element={<SignList />}>
                 <Route path=":slug" element={<SignDetailView />} />
               </Route>
               <Route path="planets" element={<PlanetsView />}>

@@ -36,7 +36,7 @@ export interface InlineHeaderProps {
  * content itself provides visual weight.
  *
  * Used by: PreparationDetail, PlanetaryTiming, PlanetsView detail,
- * SignsView detail, DoctrineDetail.
+ * SignList detail, DoctrineDetail.
  *
  * @example
  * <InlineHeader icon={<span className="text-5xl">☉</span>} title="Sun" as="h2">

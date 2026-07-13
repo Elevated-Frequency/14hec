@@ -38,7 +38,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
       .filter((p): p is PlanetData => p !== undefined)
   }, [planets])
 
-  // Same pattern as SignsList — read the active slug off the child route
+  // Same pattern as SignList — read the active slug off the child route
   // directly since :slug isn't on this component's params hierarchy.
   const match = useMatch('/astrology/planets/:slug')
   const activeSlug = match?.params.slug?.toLowerCase()

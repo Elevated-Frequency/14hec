@@ -60,7 +60,7 @@ function SignsList({ signs }: { signs: ZodiacSign[] }) {
   )
 }
 
-export default function SignsView() {
+export default function SignList() {
   const [signs, setSigns] = useState<ZodiacSign[]>([])
 
   useEffect(() => {

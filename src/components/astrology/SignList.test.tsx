@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
 import type { Plant, ZodiacSign } from '@/types'
-import SignsView, { SignDetailView } from './SignsView'
+import SignList, { SignDetailView } from './SignList'
 
 // Gemini exercises every part of the detail pane: an air-element badge,
 // mutable modality, a ruling planet (Mercury), power colors, and
@@ -28,12 +28,12 @@ async function loadSign(slugName: string): Promise<ZodiacSign & { plants?: Plant
   return sign
 }
 
-// Mirrors the nested route structure from App.tsx: SignsView owns
+// Mirrors the nested route structure from App.tsx: SignList owns
 // /astrology/signs and renders SignDetailView through its outlet.
 function renderSigns(initialEntry: string) {
   return renderWithRouter(
     <Routes>
-      <Route path="/astrology/signs" element={<SignsView />}>
+      <Route path="/astrology/signs" element={<SignList />}>
         <Route path=":slug" element={<SignDetailView />} />
       </Route>
       <Route path="/plants/:id" element={<PlantStub />} />

@@ -720,7 +720,7 @@ export default function HeadersSection() {
                 'Planet symbol (5xl) + PageTitle as h2 + associated signs text.',
               ],
               [
-                <PageLink to="/astrology/signs/aries">SignsView (detail)</PageLink>,
+                <PageLink to="/astrology/signs/aries">SignList (detail)</PageLink>,
                 'Zodiac icon + PageTitle as h2 + element badge + modality badge + color chips.',
               ],
               [
