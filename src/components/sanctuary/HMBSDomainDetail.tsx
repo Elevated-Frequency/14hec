@@ -9,6 +9,7 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailFact, { DetailFactList } from '@/components/design-system/components/DetailFact'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
 import EmptyState from '@/components/design-system/components/EmptyState'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { getDomainByKey, HMBS_DOMAINS, STRENGTH_LABELS, type HMBSDomain } from './hmbs-domains'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
 
@@ -66,7 +67,7 @@ export default function HMBSDomainDetail() {
     ailments.find((a) => a.name.toLowerCase() === name.toLowerCase())
 
   return (
-    <div className="animate-fade-in">
+    <PageLayout className="animate-fade-in">
       {/* Domain switcher — desktop only */}
       <div className="hidden md:block mb-6">
         <Text.PageTitle>Heart · Mind · Body · Spirit</Text.PageTitle>
@@ -224,6 +225,6 @@ export default function HMBSDomainDetail() {
           </ol>
         </DetailSection>
       </div>
-    </div>
+    </PageLayout>
   )
 }

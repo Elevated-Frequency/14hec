@@ -8,6 +8,7 @@ import GlassPanelHeader from '@/components/design-system/components/headers/Glas
 import DetailSection from '@/components/design-system/components/DetailSection'
 import DetailFact, { DetailFactList } from '@/components/design-system/components/DetailFact'
 import DetailLinkList from '@/components/design-system/components/DetailLinkList'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { SEASONS, getCurrentSeason, getSeasonBySlug } from './seasons'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
 
@@ -41,7 +42,7 @@ export default function SeasonalDetail() {
   const seasonElementVariant = elementBadgeVariant(season.element)
 
   return (
-    <div className="animate-fade-in">
+    <PageLayout className="animate-fade-in">
       {/* Season selector — desktop only (preserves the tabbed layout on large screens) */}
       <div className="hidden md:block mb-6">
         <Text.PageTitle>Seasonal Guide</Text.PageTitle>
@@ -210,6 +211,6 @@ export default function SeasonalDetail() {
           </ol>
         </DetailSection>
       </div>
-    </div>
+    </PageLayout>
   )
 }

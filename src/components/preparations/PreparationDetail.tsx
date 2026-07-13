@@ -10,6 +10,7 @@ import EmptyState from '@/components/design-system/components/EmptyState'
 import Notice from '@/components/design-system/components/Notice'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
 import AbsorptionBadge from './AbsorptionBadge'
 
@@ -20,23 +21,25 @@ export default function PreparationDetail() {
   const { resource, retry } = useResource(() => api.getPreparationById(Number(id)), [id])
 
   return (
-    <ResourceBoundary
-      resource={resource}
-      loading={<Skeleton.Detail />}
-      missing={
-        <EmptyState
-          headline="Preparation not found"
-          action={
-            <Button.Ghost route={`/preparations${search}`}>
-              {'←'} All preparations
-            </Button.Ghost>
-          }
-        />
-      }
-      onRetry={retry}
-    >
-      {(prep) => <PreparationRecord prep={prep} search={search} />}
-    </ResourceBoundary>
+    <PageLayout width="4xl">
+      <ResourceBoundary
+        resource={resource}
+        loading={<Skeleton.Detail />}
+        missing={
+          <EmptyState
+            headline="Preparation not found"
+            action={
+              <Button.Ghost route={`/preparations${search}`}>
+                {'←'} All preparations
+              </Button.Ghost>
+            }
+          />
+        }
+        onRetry={retry}
+      >
+        {(prep) => <PreparationRecord prep={prep} search={search} />}
+      </ResourceBoundary>
+    </PageLayout>
   )
 }
 
@@ -48,7 +51,7 @@ function PreparationRecord({
   search: string
 }) {
   return (
-    <article className="max-w-4xl animate-fade-in">
+    <article className="animate-fade-in">
       <Button.Ghost
         route={`/preparations${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"

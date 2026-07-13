@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import MobileTopBar, { MobileTopBarProvider } from './MobileTopBar'
@@ -9,9 +9,16 @@ const DRAWER_ID = 'mobile-nav-drawer'
 export default function Layout() {
   const { pathname } = useLocation()
   const [navOpen, setNavOpen] = useState(false)
+  const scrollPane = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setNavOpen(false)
+  }, [pathname])
+
+  // The window never scrolls (the app shell is h-screen overflow-hidden);
+  // this pane owns the scroll, so it also owns the per-route reset.
+  useEffect(() => {
+    if (scrollPane.current) scrollPane.current.scrollTop = 0
   }, [pathname])
 
   useEffect(() => {
@@ -66,7 +73,7 @@ export default function Layout() {
             onMenuClick={() => setNavOpen((o) => !o)}
             drawerId={DRAWER_ID}
           />
-          <div className="page-enter flex-1 overflow-y-auto min-h-0">
+          <div ref={scrollPane} className="page-enter flex-1 overflow-y-auto min-h-0">
             <Outlet />
           </div>
           <div className="shrink-0 px-8 py-2">

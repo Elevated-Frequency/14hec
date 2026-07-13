@@ -408,6 +408,27 @@ function TableDemo() {
 export default function LayoutsSection() {
   return (
     <Section id="layouts" title="Layouts">
+      <Subsection title="Page">
+        <div className="space-y-4">
+          <p className="text-earth-300 text-sm font-system leading-relaxed">
+            The standard page: gutter plus width cap, rendered by the view
+            itself via <code>PageLayout</code>. Views own their chrome, so
+            a route can live anywhere in the route tree — nested under its
+            feature's list — and still lay out correctly. Detail pages
+            declare their reading width (<code>width="4xl"</code>,{' '}
+            <code>"5xl"</code>); the viewport-owning layouts below are its
+            siblings — a view renders exactly one of them, or PageLayout.
+          </p>
+          <p className="text-earth-500 text-xs font-system leading-relaxed">
+            <span className={META_LABEL}>Currently in app:</span>{' '}
+            <code className="text-earth-400">
+              Dashboard, every detail page, Journal, Collections, this
+              catalog
+            </code>
+          </p>
+        </div>
+      </Subsection>
+
       <Subsection title="Dashboard">
         <div className="space-y-4">
           <p className="text-earth-300 text-sm font-system leading-relaxed">

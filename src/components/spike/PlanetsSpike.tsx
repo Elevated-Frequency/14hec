@@ -5,6 +5,7 @@ import { allPlanets } from '@/components/design-system/components/planet/planetC
 import { api } from '@/data/api'
 import type { PlanetData, Plant } from '@/types'
 import Text from '@/components/design-system/atoms/Text'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 
 type PlanetDetail = PlanetData & { plants?: Plant[] }
 
@@ -44,7 +45,7 @@ export default function PlanetsSpike() {
   }, [selectedId])
 
   return (
-    <div className="animate-fade-in">
+    <PageLayout className="animate-fade-in">
       <PlanetField
         planets={allPlanets}
         selectedName={selectedName}
@@ -130,6 +131,6 @@ export default function PlanetsSpike() {
           </div>
         )}
       </div>
-    </div>
+    </PageLayout>
   )
 }

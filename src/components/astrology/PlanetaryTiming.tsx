@@ -5,6 +5,7 @@ import Notice from '@/components/design-system/components/Notice'
 import { getPlanetaryTiming } from '@/lib/astro'
 import type { PlanetaryHour } from '@/lib/astro'
 import { useGeolocation } from '@/hooks/useGeolocation'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 
 const DEFAULT_COORDS = { latitude: 40.7128, longitude: -74.006 }
 const DEFAULT_LABEL = 'New York'
@@ -136,7 +137,7 @@ export default function PlanetaryTiming() {
     : DEFAULT_LABEL
 
   return (
-    <div className="max-w-4xl animate-fade-in">
+    <PageLayout width="4xl" className="animate-fade-in">
       <div className="mb-5">
         <Text.PageTitle>Planetary Timing</Text.PageTitle>
         <p className="text-xs text-earth-500 mt-0.5">
@@ -293,6 +294,6 @@ export default function PlanetaryTiming() {
         </>
       )}
 
-    </div>
+    </PageLayout>
   )
 }

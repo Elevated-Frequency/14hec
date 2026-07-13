@@ -12,6 +12,7 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import Notice from '@/components/design-system/components/Notice'
 import RecordTable from '@/components/design-system/components/RecordTable'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
@@ -35,24 +36,26 @@ export default function PlantDetail() {
   }, [id])
 
   return (
-    <ResourceBoundary
-      resource={resource}
-      loading={<Skeleton.Detail />}
-      missing={
-        <div className="max-w-5xl animate-fade-in">
-          <EmptyState
-            icon={'☘'}
-            headline="Plant not found"
-            action={<Button.Ghost route="/plants">Back to Plants</Button.Ghost>}
-          >
-            No plant lives at this address in the materia medica.
-          </EmptyState>
-        </div>
-      }
-      onRetry={retry}
-    >
-      {(plant) => <PlantRecord plant={plant} search={search} />}
-    </ResourceBoundary>
+    <PageLayout width="5xl">
+      <ResourceBoundary
+        resource={resource}
+        loading={<Skeleton.Detail />}
+        missing={
+          <div className="animate-fade-in">
+            <EmptyState
+              icon={'☘'}
+              headline="Plant not found"
+              action={<Button.Ghost route="/plants">Back to Plants</Button.Ghost>}
+            >
+              No plant lives at this address in the materia medica.
+            </EmptyState>
+          </div>
+        }
+        onRetry={retry}
+      >
+        {(plant) => <PlantRecord plant={plant} search={search} />}
+      </ResourceBoundary>
+    </PageLayout>
   )
 }
 
@@ -84,7 +87,7 @@ function PlantRecord({
   const saved = collections.some((c) => c.contains_plant)
 
   return (
-    <div className="max-w-5xl animate-fade-in">
+    <div className="animate-fade-in">
       <Button.Ghost
         route={`/plants${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"

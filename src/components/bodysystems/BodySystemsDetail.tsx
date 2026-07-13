@@ -11,6 +11,7 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -104,28 +105,30 @@ export default function BodySystemsDetail() {
   const { resource, retry } = useResource(() => api.getBodySystemById(Number(id)), [id])
 
   return (
-    <ResourceBoundary
-      resource={resource}
-      loading={<Skeleton.Detail />}
-      missing={
-        <div className="max-w-4xl animate-fade-in">
-          <EmptyState
-            icon={'⚕'}
-            headline="Body system not found"
-            action={
-              <Button.Ghost route={`/body-systems${search}`}>
-                Back to Body Systems
-              </Button.Ghost>
-            }
-          >
-            No body system lives at this address.
-          </EmptyState>
-        </div>
-      }
-      onRetry={retry}
-    >
-      {(detail) => <BodySystemRecord detail={detail} search={search} />}
-    </ResourceBoundary>
+    <PageLayout width="4xl">
+      <ResourceBoundary
+        resource={resource}
+        loading={<Skeleton.Detail />}
+        missing={
+          <div className="animate-fade-in">
+            <EmptyState
+              icon={'⚕'}
+              headline="Body system not found"
+              action={
+                <Button.Ghost route={`/body-systems${search}`}>
+                  Back to Body Systems
+                </Button.Ghost>
+              }
+            >
+              No body system lives at this address.
+            </EmptyState>
+          </div>
+        }
+        onRetry={retry}
+      >
+        {(detail) => <BodySystemRecord detail={detail} search={search} />}
+      </ResourceBoundary>
+    </PageLayout>
   )
 }
 
@@ -139,7 +142,7 @@ function BodySystemRecord({
   const orbColor = categoryOrbColor[detail.category] ?? heroOrbs.botanical
 
   return (
-    <div className="max-w-4xl animate-fade-in">
+    <div className="animate-fade-in">
       <Button.Ghost
         route={`/body-systems${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"

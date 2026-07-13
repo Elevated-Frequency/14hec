@@ -10,6 +10,7 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import {
   heroGradients,
@@ -77,7 +78,7 @@ export default function PlanetaryTimingDetail() {
 
   if (!planetName || !planetSymbols[planetName]) {
     return (
-      <div className="max-w-4xl animate-fade-in">
+      <PageLayout width="4xl" className="animate-fade-in">
         <EmptyState
           icon={'☽'}
           headline="Planet not found"
@@ -89,7 +90,7 @@ export default function PlanetaryTimingDetail() {
         >
           Only the seven classical planets keep planetary hours.
         </EmptyState>
-      </div>
+      </PageLayout>
     )
   }
 
@@ -97,7 +98,7 @@ export default function PlanetaryTimingDetail() {
     heroGradients[planetName.toLowerCase() as HeroGradientKey] ?? heroGradients.ambient
 
   return (
-    <div className="max-w-4xl animate-fade-in">
+    <PageLayout width="4xl" className="animate-fade-in">
       <Button.Ghost
         route={`/astrology/planetary-timing${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"
@@ -182,6 +183,6 @@ export default function PlanetaryTimingDetail() {
           </ul>
         </DetailSection>
       </div>
-    </div>
+    </PageLayout>
   )
 }

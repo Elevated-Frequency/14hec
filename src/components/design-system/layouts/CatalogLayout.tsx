@@ -52,9 +52,10 @@ export interface CatalogLayoutProps {
  *
  * Owns viewport scroll like `ListDetailLayout`. Sits inside any container
  * that provides height (typically `<main>`'s scroll region in
- * `Layout.tsx`). Routes consuming this primitive sit *outside*
- * `PageGutter` so the layout fills the available area; consumers provide
- * their own gutters/max-width inside slots.
+ * `Layout.tsx`) and fills the available area; consumers provide their
+ * own gutters/max-width inside slots. `PageLayout` is this component's
+ * gutter-owning sibling for standard pages — a view renders exactly one
+ * of the two.
  */
 export default function CatalogLayout({
   header,

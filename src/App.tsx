@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout'
-import PageGutter from './components/layout/PageGutter'
 import Dashboard from './components/Dashboard'
 import PlantList from './components/plants/PlantList'
 import PlantDetail from './components/plants/PlantDetail'
@@ -42,14 +41,6 @@ import CatalogGroupedDemo from './components/design-system/layouts/demos/Catalog
 import TableDemo, { TableDemoDetail } from './components/design-system/layouts/demos/TableDemo'
 import PlanetsSpike from './components/spike/PlanetsSpike'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
-}
-
 export default function App() {
   const [showDisclaimer, setShowDisclaimer] = useState(false)
 
@@ -67,70 +58,113 @@ export default function App() {
 
   return (
     <>
-      <ScrollToTop />
       <UpdateBanner />
       {showDisclaimer && <DisclaimerModal onAccept={acceptDisclaimer} />}
       <Routes>
+        {/* One nested group per feature. Views own their page chrome —
+            a list renders its canonical layout, a detail renders
+            PageLayout — so route position carries no styling. */}
         <Route element={<Layout />}>
-          {/* Canonical viewport-owning layouts — no page gutter */}
-          <Route path="/design-system/layouts/list-detail" element={<ListDetailDemo />}>
-            <Route path=":id" element={<ListDetailDemoDetail />} />
+          <Route path="/" element={<Dashboard />} />
+
+          <Route path="/plants">
+            <Route index element={<PlantList />} />
+            <Route path=":id" element={<PlantDetail />} />
           </Route>
-          <Route path="/design-system/layouts/catalog" element={<CatalogDemo />} />
-          <Route path="/design-system/layouts/catalog/:id" element={<CatalogDemoDetail />} />
-          <Route path="/design-system/layouts/catalog-grouped" element={<CatalogGroupedDemo />} />
-          <Route path="/design-system/layouts/table" element={<TableDemo />} />
-          <Route path="/design-system/layouts/table/:id" element={<TableDemoDetail />} />
-          <Route path="/ailments" element={<AilmentNavigator />} />
-          <Route path="/plants" element={<PlantList />} />
-          <Route path="/body-systems" element={<BodySystemsList />} />
-          <Route path="/collections" element={<CollectionsList />} />
-          <Route path="/journal" element={<JournalList />} />
-          <Route path="/preparations" element={<PreparationList />} />
-          <Route path="/hmbs" element={<HMBSView />} />
-          <Route path="/seasonal" element={<SeasonalList />} />
-          <Route path="/wellness" element={<WellnessNavigator />} />
-          <Route path="/crossref" element={<CrossReference />} />
+
+          <Route path="/ailments">
+            <Route index element={<AilmentNavigator />} />
+            <Route path=":id" element={<AilmentDetail />} />
+          </Route>
+
+          <Route path="/body-systems">
+            <Route index element={<BodySystemsList />} />
+            <Route path=":id" element={<BodySystemsDetail />} />
+          </Route>
+
+          <Route path="/preparations">
+            <Route index element={<PreparationList />} />
+            <Route path=":id" element={<PreparationDetail />} />
+          </Route>
+
+          <Route path="/wellness">
+            <Route index element={<WellnessNavigator />} />
+            <Route path=":id" element={<WellnessDetail />} />
+          </Route>
+
+          <Route path="/hmbs">
+            <Route index element={<HMBSView />} />
+            <Route path=":domain" element={<HMBSDomainDetail />} />
+          </Route>
+
+          <Route path="/seasonal">
+            <Route index element={<SeasonalList />} />
+            <Route path=":season" element={<SeasonalDetail />} />
+          </Route>
+
+          <Route path="/journal">
+            <Route index element={<JournalList />} />
+            <Route path="new" element={<JournalView />} />
+            <Route path=":id" element={<JournalView />} />
+          </Route>
+
+          <Route path="/collections">
+            <Route index element={<CollectionsList />} />
+            <Route path="new" element={<CollectionsView />} />
+            <Route path=":id" element={<CollectionsView />} />
+            <Route path=":id/edit" element={<CollectionsView />} />
+          </Route>
+
           <Route path="/doctrine" element={<DoctrineExplorer />}>
             <Route path=":plantId" element={<DoctrineDetail />} />
           </Route>
+
           <Route path="/entheogens" element={<EntheogenicGuide />}>
             <Route path="plants/:id" element={<EntheogenicPlantDetail />} />
             <Route path="protocols/:slug" element={<EntheogenicProtocolDetail />} />
           </Route>
-          <Route path="/astrology" element={<AstrologyShell />}>
-            <Route index element={<Navigate to="/astrology/signs" replace />} />
-            <Route path="signs" element={<SignsView />}>
-              <Route path=":slug" element={<SignDetailView />} />
-            </Route>
-            <Route path="planets" element={<PlanetsView />}>
-              <Route path=":slug" element={<PlanetDetailView />} />
-            </Route>
-          </Route>
-          <Route path="/astrology/natal-chart" element={<NatalInput />} />
 
-          {/* Standard pages — wrapped in the page gutter */}
-          <Route element={<PageGutter />}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/plants/:id" element={<PlantDetail />} />
-            <Route path="/ailments/:id" element={<AilmentDetail />} />
-            <Route path="/astrology/planetary-timing" element={<PlanetaryTiming />} />
-            <Route path="/astrology/planetary-timing/:planet" element={<PlanetaryTimingDetail />} />
-            <Route path="/preparations/:id" element={<PreparationDetail />} />
-            <Route path="/hmbs/:domain" element={<HMBSDomainDetail />} />
-            <Route path="/seasonal/:season" element={<SeasonalDetail />} />
-            <Route path="/body-systems/:id" element={<BodySystemsDetail />} />
-            <Route path="/journal/new" element={<JournalView />} />
-            <Route path="/journal/:id" element={<JournalView />} />
-            <Route path="/collections/new" element={<CollectionsView />} />
-            <Route path="/collections/:id" element={<CollectionsView />} />
-            <Route path="/collections/:id/edit" element={<CollectionsView />} />
-            <Route path="/wellness/:id" element={<WellnessDetail />} />
-            <Route path="/design-system" element={<DesignSystem />} />
-            <Route path="/spike/planets" element={<PlanetsSpike />} />
-            <Route path="/spike/planets/:planetName" element={<PlanetsSpike />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/astrology">
+            <Route element={<AstrologyShell />}>
+              <Route index element={<Navigate to="/astrology/signs" replace />} />
+              <Route path="signs" element={<SignsView />}>
+                <Route path=":slug" element={<SignDetailView />} />
+              </Route>
+              <Route path="planets" element={<PlanetsView />}>
+                <Route path=":slug" element={<PlanetDetailView />} />
+              </Route>
+            </Route>
+            <Route path="natal-chart" element={<NatalInput />} />
+            <Route path="planetary-timing">
+              <Route index element={<PlanetaryTiming />} />
+              <Route path=":planet" element={<PlanetaryTimingDetail />} />
+            </Route>
           </Route>
+
+          <Route path="/crossref" element={<CrossReference />} />
+
+          <Route path="/design-system">
+            <Route index element={<DesignSystem />} />
+            <Route path="layouts/list-detail" element={<ListDetailDemo />}>
+              <Route path=":id" element={<ListDetailDemoDetail />} />
+            </Route>
+            <Route path="layouts/catalog">
+              <Route index element={<CatalogDemo />} />
+              <Route path=":id" element={<CatalogDemoDetail />} />
+            </Route>
+            <Route path="layouts/catalog-grouped" element={<CatalogGroupedDemo />} />
+            <Route path="layouts/table">
+              <Route index element={<TableDemo />} />
+              <Route path=":id" element={<TableDemoDetail />} />
+            </Route>
+          </Route>
+
+          <Route path="/spike/planets">
+            <Route index element={<PlanetsSpike />} />
+            <Route path=":planetName" element={<PlanetsSpike />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </>

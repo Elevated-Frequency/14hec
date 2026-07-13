@@ -3,6 +3,7 @@ import AtomsSection from './sections/AtomsSection'
 import ComponentsSection from './sections/ComponentsSection'
 import HeadersSection from './sections/HeadersSection'
 import LayoutsSection from './sections/LayoutsSection'
+import PageLayout from './layouts/PageLayout'
 
 const navItems = [
   { id: 'type', label: 'Type' },
@@ -14,7 +15,7 @@ const navItems = [
 
 export default function DesignSystem() {
   return (
-    <div className="max-w-5xl">
+    <PageLayout width="5xl">
       <header className="mb-8 font-system">
         <p className="text-[10px] tracking-[0.25em] uppercase text-earth-500 mb-2">
           Internal {'·'} Dev only
@@ -44,6 +45,6 @@ export default function DesignSystem() {
       <ComponentsSection />
       <HeadersSection />
       <LayoutsSection />
-    </div>
+    </PageLayout>
   )
 }

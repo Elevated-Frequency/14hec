@@ -10,6 +10,7 @@ import DetailLinkList from '@/components/design-system/components/DetailLinkList
 import EmptyState from '@/components/design-system/components/EmptyState'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import { useResource } from '@/components/design-system/hooks/useResource'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import HeroHeader from '@/components/design-system/components/headers/HeroHeader'
 import { heroOrbs } from '@/components/design-system/components/headers/heroGradients'
 import { usePageMeta } from '@/components/layout/MobileTopBar'
@@ -33,23 +34,25 @@ export default function AilmentDetail() {
   const { resource, retry } = useResource(() => api.getAilmentById(Number(id)), [id])
 
   return (
-    <ResourceBoundary
-      resource={resource}
-      loading={<Skeleton.Detail />}
-      missing={
-        <EmptyState
-          headline="Ailment not found"
-          action={
-            <Button.Ghost route={`/ailments${search}`}>
-              {'←'} Back to Ailments
-            </Button.Ghost>
-          }
-        />
-      }
-      onRetry={retry}
-    >
-      {(ailment) => <AilmentRecord ailment={ailment} search={search} />}
-    </ResourceBoundary>
+    <PageLayout width="4xl">
+      <ResourceBoundary
+        resource={resource}
+        loading={<Skeleton.Detail />}
+        missing={
+          <EmptyState
+            headline="Ailment not found"
+            action={
+              <Button.Ghost route={`/ailments${search}`}>
+                {'←'} Back to Ailments
+              </Button.Ghost>
+            }
+          />
+        }
+        onRetry={retry}
+      >
+        {(ailment) => <AilmentRecord ailment={ailment} search={search} />}
+      </ResourceBoundary>
+    </PageLayout>
   )
 }
 
@@ -61,7 +64,7 @@ function AilmentRecord({
   search: string
 }) {
   return (
-    <div className="max-w-4xl animate-fade-in">
+    <div className="animate-fade-in">
       <Button.Ghost
         route={`/ailments${search}`}
         className="mb-4 hidden lg:inline-flex items-center gap-1"

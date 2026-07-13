@@ -9,6 +9,7 @@ import DetailSection from '@/components/design-system/components/DetailSection'
 import EmptyState from '@/components/design-system/components/EmptyState'
 import Notice from '@/components/design-system/components/Notice'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { useResource } from '@/components/design-system/hooks/useResource'
 
 type ViewMode = 'new' | 'edit' | 'view'
@@ -510,9 +511,9 @@ export default function JournalView() {
   }
 
   return (
-    <div className="max-w-5xl animate-fade-in">
+    <PageLayout width="5xl" className="animate-fade-in">
       {viewMode === 'view' && renderViewEntry()}
       {(viewMode === 'new' || viewMode === 'edit') && renderForm()}
-    </div>
+    </PageLayout>
   )
 }

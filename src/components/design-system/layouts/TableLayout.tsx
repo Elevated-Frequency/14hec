@@ -43,9 +43,9 @@ export interface TableLayoutProps {
  * Detail; the list is not split-pane.
  *
  * Sits inside any container that provides height (typically `<main>`'s
- * scroll region in `Layout.tsx`). Routes consuming this primitive sit
- * outside `PageGutter` — the layout fills the available area and
- * children provide their own gutters.
+ * scroll region in `Layout.tsx`) and fills the available area; children
+ * provide their own gutters. `PageLayout` is this component's
+ * gutter-owning sibling for standard pages.
  */
 export default function TableLayout({
   header,

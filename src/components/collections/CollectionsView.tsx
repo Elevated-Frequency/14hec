@@ -11,6 +11,7 @@ import DetailLinkList from '@/components/design-system/components/DetailLinkList
 import EmptyState from '@/components/design-system/components/EmptyState'
 import ResourceBoundary from '@/components/design-system/components/ResourceBoundary'
 import GlassPanelHeader from '@/components/design-system/components/headers/GlassPanelHeader'
+import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { useResource } from '@/components/design-system/hooks/useResource'
 
 type ViewMode = 'detail' | 'new' | 'edit'
@@ -377,9 +378,9 @@ export default function CollectionsView() {
 
   // ── Main Render ──────────────────────────────────────
   return (
-    <div className="max-w-5xl animate-fade-in">
+    <PageLayout width="5xl" className="animate-fade-in">
       {viewMode === 'detail' && renderDetail()}
       {(viewMode === 'new' || viewMode === 'edit') && renderForm()}
-    </div>
+    </PageLayout>
   )
 }
