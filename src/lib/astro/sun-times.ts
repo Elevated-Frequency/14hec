@@ -8,7 +8,7 @@ function isSunAboveHorizon(date: Date, observer: Observer): boolean {
   return horizon.altitude > 0
 }
 
-export function getSunTimes(date: Date, latitude: number, longitude: number): SunTimesResult {
+export function computeSunTimes(date: Date, latitude: number, longitude: number): SunTimesResult {
   const observer = new Observer(latitude, longitude, 0)
 
   // Find the most recent sunrise before `date` by searching forward from 24h ago

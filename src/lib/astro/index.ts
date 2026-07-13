@@ -1,5 +1,5 @@
 export { CHALDEAN_ORDER, DAY_RULERS, getDayRuler } from './chaldean'
-export { getSunTimes, getNextSunrise } from './sun-times'
+export { computeSunTimes, getNextSunrise } from './sun-times'
 export { computePlanetaryHours, findCurrentHour } from './planetary-hours'
 export type {
   SunTimes,
@@ -11,7 +11,7 @@ export type {
 } from './types'
 
 import { DAY_RULERS } from './chaldean'
-import { getSunTimes, getNextSunrise } from './sun-times'
+import { computeSunTimes, getNextSunrise } from './sun-times'
 import { computePlanetaryHours, findCurrentHour } from './planetary-hours'
 import type { PlanetaryTiming } from './types'
 
@@ -20,7 +20,7 @@ export function getPlanetaryTiming(
   latitude: number,
   longitude: number,
 ): PlanetaryTiming | null {
-  const sunResult = getSunTimes(now, latitude, longitude)
+  const sunResult = computeSunTimes(now, latitude, longitude)
   if (sunResult.kind === 'polar') return null
 
   const { sunrise, sunset } = sunResult

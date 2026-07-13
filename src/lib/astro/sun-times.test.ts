@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getSunTimes } from './sun-times'
+import { computeSunTimes } from './sun-times'
 
 function minutesDiff(a: Date, b: Date): number {
   return Math.abs(a.getTime() - b.getTime()) / 60000
@@ -9,12 +9,12 @@ function dayLengthHours(sunrise: Date, sunset: Date): number {
   return (sunset.getTime() - sunrise.getTime()) / 3600000
 }
 
-describe('getSunTimes', () => {
+describe('computeSunTimes', () => {
   describe('mid-latitude locations', () => {
     it('computes sunrise/sunset for NYC summer solstice within 2 minutes of reference', () => {
       // NYC: 40.7128 N, 74.0060 W — June 21 2025
       // Reference (NOAA): sunrise ~09:25 UTC, sunset ~00:31 UTC+1 (next day)
-      const result = getSunTimes(new Date('2025-06-21T12:00:00Z'), 40.7128, -74.006)
+      const result = computeSunTimes(new Date('2025-06-21T12:00:00Z'), 40.7128, -74.006)
 
       if (result.kind !== 'normal') throw new Error('expected normal sun times for NYC')
 
@@ -37,7 +37,7 @@ describe('getSunTimes', () => {
     it('computes sunrise/sunset for London summer solstice', () => {
       // London: 51.5074 N, 0.1278 W — June 21 2025
       // Reference: sunrise ~03:43 UTC, sunset ~20:21 UTC, day ~16h 38m
-      const result = getSunTimes(new Date('2025-06-21T12:00:00Z'), 51.5074, -0.1278)
+      const result = computeSunTimes(new Date('2025-06-21T12:00:00Z'), 51.5074, -0.1278)
 
       if (result.kind !== 'normal') throw new Error('expected normal sun times for London')
 
@@ -49,7 +49,7 @@ describe('getSunTimes', () => {
     it('computes short winter day for Reykjavik winter solstice', () => {
       // Reykjavik: 64.1353 N, 21.8952 W — December 21 2025
       // Reference: sunrise ~11:22 UTC, sunset ~15:29 UTC, day ~4h 07m
-      const result = getSunTimes(new Date('2025-12-21T12:00:00Z'), 64.1353, -21.8952)
+      const result = computeSunTimes(new Date('2025-12-21T12:00:00Z'), 64.1353, -21.8952)
 
       if (result.kind !== 'normal') throw new Error('expected normal sun times for Reykjavik')
 
@@ -63,7 +63,7 @@ describe('getSunTimes', () => {
     it('produces ~12 hours of daylight at the equator on the equinox', () => {
       // 0 lat, 0 lon — March 20 2025
       // Due to atmospheric refraction, day length is ~12h 6-7m, not exactly 12h
-      const result = getSunTimes(new Date('2025-03-20T12:00:00Z'), 0, 0)
+      const result = computeSunTimes(new Date('2025-03-20T12:00:00Z'), 0, 0)
 
       if (result.kind !== 'normal') throw new Error('expected normal sun times at equator')
 
@@ -77,7 +77,7 @@ describe('getSunTimes', () => {
     it('has long summer days in December (Sydney)', () => {
       // Sydney: -33.8688 S, 151.2093 E — December 21 2025
       // Reference: day ~14h 24m
-      const result = getSunTimes(new Date('2025-12-21T00:00:00Z'), -33.8688, 151.2093)
+      const result = computeSunTimes(new Date('2025-12-21T00:00:00Z'), -33.8688, 151.2093)
 
       if (result.kind !== 'normal') throw new Error('expected normal sun times for Sydney')
 
@@ -90,7 +90,7 @@ describe('getSunTimes', () => {
   describe('polar conditions', () => {
     it('returns polar-day for Tromso in midsummer', () => {
       // Tromso: 69.6489 N, 18.9551 E — June 21 (midnight sun period)
-      const result = getSunTimes(new Date('2025-06-21T12:00:00Z'), 69.6489, 18.9551)
+      const result = computeSunTimes(new Date('2025-06-21T12:00:00Z'), 69.6489, 18.9551)
 
       expect(result.kind).toBe('polar')
       if (result.kind !== 'polar') throw new Error('expected polar condition')
@@ -99,7 +99,7 @@ describe('getSunTimes', () => {
 
     it('returns polar-night for Tromso in midwinter', () => {
       // Tromso: 69.6489 N — December 21 (polar night period)
-      const result = getSunTimes(new Date('2025-12-21T12:00:00Z'), 69.6489, 18.9551)
+      const result = computeSunTimes(new Date('2025-12-21T12:00:00Z'), 69.6489, 18.9551)
 
       expect(result.kind).toBe('polar')
       if (result.kind !== 'polar') throw new Error('expected polar condition')
@@ -124,7 +124,7 @@ describe('getSunTimes', () => {
 
       for (const loc of locations) {
         for (const date of dates) {
-          const result = getSunTimes(date, loc.lat, loc.lon)
+          const result = computeSunTimes(date, loc.lat, loc.lon)
           if (result.kind === 'normal') {
             expect(result.sunrise.getTime()).toBeLessThan(result.sunset.getTime())
           }

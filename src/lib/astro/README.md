@@ -65,7 +65,7 @@ This library computes those real durations from real sunrise/sunset data.
 ### Polar graceful degradation
 
 At extreme latitudes during polar day or polar night, sunrise/sunset don't
-exist. `getSunTimes()` returns a discriminated union:
+exist. `computeSunTimes()` returns a discriminated union:
 
 ```typescript
 type SunTimesResult =
@@ -94,7 +94,7 @@ getPlanetaryTiming(now: Date, latitude: number, longitude: number)
 
 // Individual layers for fine-grained use
 getDayRuler(date: Date) → string
-getSunTimes(date: Date, lat: number, lon: number) → SunTimesResult
+computeSunTimes(date: Date, lat: number, lon: number) → SunTimesResult
 getNextSunrise(date: Date, lat: number, lon: number) → Date | null
 computePlanetaryHours(sunrise: Date, sunset: Date, nextSunrise: Date, dayOfWeek: number)
   → PlanetaryHour[]
