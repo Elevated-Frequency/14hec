@@ -18,7 +18,7 @@ import {
   SIDEBAR_WIDTH_CLASS,
   TOP_INSET_CLASS,
   AssociatedPlants,
-  slug,
+  toSlug,
 } from './AstrologyShared'
 
 // Planet name → PlanetVisual config. Visual configs live alongside the
@@ -48,7 +48,7 @@ function PlanetsList({ planets }: { planets: PlanetData[] }) {
       {ordered.map((planet) => {
         const config = PLANET_CONFIG[planet.name]
         if (!config) return null
-        const tileSlug = slug(planet.name)
+        const tileSlug = toSlug(planet.name)
         return (
           <li key={planet.id}>
             <PlanetFlatListRow
@@ -94,7 +94,7 @@ export function PlanetDetailView() {
   const { slug: planetSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const planets = await api.getPlanets()
-    const target = planets.find((p) => slug(p.name) === planetSlug?.toLowerCase())
+    const target = planets.find((p) => toSlug(p.name) === planetSlug?.toLowerCase())
     if (target === undefined) return null
     return api.getPlanetById(target.id)
   }, [planetSlug])

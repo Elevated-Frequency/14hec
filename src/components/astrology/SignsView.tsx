@@ -19,7 +19,7 @@ import {
   SIDEBAR_WIDTH_CLASS,
   TOP_INSET_CLASS,
   AssociatedPlants,
-  slug,
+  toSlug,
 } from './AstrologyShared'
 
 function SignsList({ signs }: { signs: ZodiacSign[] }) {
@@ -36,7 +36,7 @@ function SignsList({ signs }: { signs: ZodiacSign[] }) {
           ZodiacSymbol[sign.name as keyof typeof ZodiacSymbol]
         if (!IconComp) return null
         const tintHex = sign.power_colors[0]?.hex
-        const tileSlug = slug(sign.name)
+        const tileSlug = toSlug(sign.name)
         return (
           <li key={sign.id}>
             <FlatListRow
@@ -107,7 +107,7 @@ export function SignDetailView() {
   const { slug: signSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const signs = await api.getZodiacSigns()
-    const target = signs.find((s) => slug(s.name) === signSlug?.toLowerCase())
+    const target = signs.find((s) => toSlug(s.name) === signSlug?.toLowerCase())
     if (target === undefined) return null
     return api.getZodiacSignById(target.id)
   }, [signSlug])

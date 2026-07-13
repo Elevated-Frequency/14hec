@@ -13,7 +13,7 @@ export const SIDEBAR_WIDTH_CLASS = 'lg:min-w-[400px]'
 // sticky header that occupies its own flow space, so no inset there.
 export const TOP_INSET_CLASS = 'lg:pt-28'
 
-export const slug = (name: string) => name.toLowerCase()
+export const toSlug = (name: string) => name.toLowerCase()
 
 /**
  * The "Associated Plants" section shared by the sign and planet detail
