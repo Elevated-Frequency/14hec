@@ -18,7 +18,7 @@ import CrossReference from './components/crossref/CrossReference'
 import EntheogenicGuide from './components/plants/EntheogenicGuide'
 import EntheogenicPlantDetail from './components/plants/EntheogenicPlantDetail'
 import EntheogenicProtocolDetail from './components/plants/EntheogenicProtocolDetail'
-import HMBSView from './components/sanctuary/HMBSView'
+import HMBSList from './components/sanctuary/HMBSList'
 import HMBSDomainDetail from './components/sanctuary/HMBSDomainDetail'
 import SeasonalList from './components/sanctuary/SeasonalList'
 import SeasonalDetail from './components/sanctuary/SeasonalDetail'
@@ -93,7 +93,7 @@ export default function App() {
           </Route>
 
           <Route path="/hmbs">
-            <Route index element={<HMBSView />} />
+            <Route index element={<HMBSList />} />
             <Route path=":domain" element={<HMBSDomainDetail />} />
           </Route>
 

@@ -76,7 +76,7 @@ function renderOrbs(orbs: string | HeroOrb[]) {
  * badges / description, and an optional `divider-gradient` bottom edge.
  *
  * Used by: PlantDetail, AilmentDetail, WellnessDetail, BodySystemsDetail,
- * HMBSView.
+ * HMBSList.
  *
  * @example
  * <HeroHeader

@@ -141,8 +141,8 @@ const HERO_ORBS: OrbSwatch[] = [
 
 const TAILWIND_ORBS: OrbSwatch[] = [
   { label: 'botanical-500', color: '#3d8a5e', usage: 'PlantDetail (single orb)' },
-  { label: 'purple-500', color: '#a855f7', usage: 'HMBSView (top-right)' },
-  { label: 'rose-500', color: '#f43f5e', usage: 'HMBSView (bottom-left)' },
+  { label: 'purple-500', color: '#a855f7', usage: 'HMBSList (top-right)' },
+  { label: 'rose-500', color: '#f43f5e', usage: 'HMBSList (bottom-left)' },
   { label: 'botanical-300', color: '#8ac0a0', usage: 'Dashboard (top-right)' },
   { label: 'celestial-200', color: '#bcb8f9', usage: 'Dashboard (bottom-left)' },
 ]
@@ -258,7 +258,7 @@ export default function HeadersSection() {
               <strong className="text-earth-200 font-medium">Single</strong>{' '}
               (top-right) — PlantDetail.{' '}
               <strong className="text-earth-200 font-medium">Dual accent</strong>{' '}
-              (two different colors) — HMBSView, Dashboard.
+              (two different colors) — HMBSList, Dashboard.
             </p>
           </div>
 
@@ -440,7 +440,7 @@ export default function HeadersSection() {
                 'Category badge with ring styling, description. Two orbs colored by category.',
               ],
               [
-                <PageLink to="/hmbs">HMBSView</PageLink>,
+                <PageLink to="/hmbs">HMBSList</PageLink>,
                 'Fixed (rose + purple orbs)',
                 'Vertical 4-color gradient bar, title with text-gradient-hmbs, italic quote. Wrapped in catalog gutters.',
               ],

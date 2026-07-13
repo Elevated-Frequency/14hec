@@ -6,7 +6,7 @@ import CatalogLayout from '@/components/design-system/layouts/CatalogLayout'
 import Text from '@/components/design-system/atoms/Text'
 import { HMBS_DOMAINS, DOMAIN_CSS_MAP } from './hmbs-domains'
 
-export default function HMBSView() {
+export default function HMBSList() {
   const [summary, setSummary] = useState<HMBSDomainSummary[]>([])
 
   useEffect(() => {
