@@ -10,7 +10,7 @@ import Text from '@/components/design-system/atoms/Text'
  * background so content scrolls beneath it. On mobile it's `sticky` to
  * the page-level scroller; on desktop it's `absolute` over the layout
  * (which has its own per-pane scrollers) — child views compensate with
- * `topInset={ASTROLOGY_TOP_INSET}` on `RoutedListDetailLayout`.
+ * `topInset={TOP_INSET_CLASS}` on `RoutedListDetailLayout`.
  */
 export default function AstrologyShell() {
   return (

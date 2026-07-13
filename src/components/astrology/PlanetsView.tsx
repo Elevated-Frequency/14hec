@@ -16,7 +16,7 @@ import ListDetailEmpty from '@/components/design-system/components/ListDetailEmp
 import { allPlanets, type PlanetVisual } from '@/components/design-system/components/planet/planetConfig'
 import {
   SIDEBAR_WIDTH_CLASS,
-  ASTROLOGY_TOP_INSET,
+  TOP_INSET_CLASS,
   AssociatedPlants,
   slug,
 } from './AstrologyShared'
@@ -83,7 +83,7 @@ export default function PlanetsView() {
         />
       }
       sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
-      topInset={ASTROLOGY_TOP_INSET}
+      topInset={TOP_INSET_CLASS}
     />
   )
 }

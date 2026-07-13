@@ -17,7 +17,7 @@ import FlatListRow from '@/components/design-system/components/FlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import {
   SIDEBAR_WIDTH_CLASS,
-  ASTROLOGY_TOP_INSET,
+  TOP_INSET_CLASS,
   AssociatedPlants,
   slug,
 } from './AstrologyShared'
@@ -77,7 +77,7 @@ export default function SignsView() {
         />
       }
       sidebarWidthClass={SIDEBAR_WIDTH_CLASS}
-      topInset={ASTROLOGY_TOP_INSET}
+      topInset={TOP_INSET_CLASS}
     />
   )
 }
