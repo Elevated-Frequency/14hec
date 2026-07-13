@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import Text from '@/components/design-system/atoms/Text'
 import Notice from '@/components/design-system/components/Notice'
-import { computePlanetaryTiming } from '@/lib/astro'
+import { computePlanetaryTiming, getOptimalActivities } from '@/lib/astro'
 import type { PlanetaryHour } from '@/lib/astro'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import PageLayout from '@/components/design-system/layouts/PageLayout'
@@ -17,19 +17,6 @@ function formatTime(date: Date): string {
 function formatCoord(value: number, pos: string, neg: string): string {
   const abs = Math.abs(value).toFixed(2)
   return `${abs}°${value >= 0 ? pos : neg}`
-}
-
-function getOptimalActivities(planetName: string): string[] {
-  const activities: Record<string, string[]> = {
-    Sun: ['Harvesting solar herbs (rosemary, St. John\'s Wort)', 'Preparing vitalizing tonics', 'Setting intentions for healing'],
-    Moon: ['Harvesting lunar herbs (mugwort, jasmine)', 'Making flower essences', 'Dream work preparations', 'Planting by moonlight'],
-    Mercury: ['Studying herbal properties', 'Blending tinctures', 'Communication about healing', 'Preparing nervine herbs'],
-    Venus: ['Harvesting flowers for beauty preparations', 'Making rose water', 'Preparing love and harmony elixirs'],
-    Mars: ['Harvesting roots and protective herbs', 'Making stimulating preparations', 'Physical cleansing rituals'],
-    Jupiter: ['Expanding herbal knowledge', 'Making liver tonics', 'Generous giving of medicine', 'Planting for abundance'],
-    Saturn: ['Harvesting bark and structural herbs', 'Making long-term tinctures', 'Bone and joint preparations', 'Grounding practices']
-  }
-  return activities[planetName] || []
 }
 
 const planetSymbols: Record<string, string> = {

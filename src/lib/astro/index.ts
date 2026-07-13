@@ -1,4 +1,5 @@
 export { CHALDEAN_ORDER, DAY_RULERS, getDayRuler } from './chaldean'
+export { getOptimalActivities } from './optimal-activities'
 export { computeSunTimes, computeNextSunrise } from './sun-times'
 export { computePlanetaryHours, findCurrentHour } from './planetary-hours'
 export type {
