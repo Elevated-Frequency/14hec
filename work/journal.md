@@ -14,6 +14,10 @@
 
 ## Log
 
+- 2026-07-13:06:04:15 — MAINT-003 — done: layout constants and toSlug moved to astrology-layout.ts; AssociatedPlants.tsx exports only the component
+- 2026-07-13:06:03:30 — MAINT-003 — started
+- 2026-07-13:06:02:45 — MAINT-002 — done: extracted getOptimalActivities to src/lib/astro/optimal-activities.ts; both planetary-timing views import from single source
+- 2026-07-13:06:01:30 — MAINT-002 — started
 - 2026-07-13:06:00:07 — RFCTR-002 — done: 29 name-only renames — browse pages unified on *List, details on *Detail, ViewMode disambiguated, astro compute* vocabulary, dishonest helpers renamed; follow-ups MAINT-002, MAINT-003, RFCTR-003 filed
 - 2026-07-13:05:59:07 — RFCTR-003 — defined: unify or justify the two glyph-sampling implementations
 - 2026-07-13:05:59:06 — MAINT-003 — defined: home the astrology layout constants and toSlug
