@@ -4,3 +4,7 @@ dist/
 *.local
 __local__/
 *.tsbuildinfo
+
+# Playwright artifacts
+test-results/
+playwright-report/
