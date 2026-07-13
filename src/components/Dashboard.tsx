@@ -157,7 +157,7 @@ export default function Dashboard() {
       {/* Wellness */}
       <DashboardSection title="Wellness" columns={3}>
         <InfoTile.Botanical to={routes.wellness} icon={<Icon.Florette />} sandIcon={Icon.Florette.source} primary="Wellness Goals" secondary="Explore plants by what you want to improve — hair growth, immunity, sleep, cognition, and more" className="sm:col-span-2" />
-        <InfoTile.Celestial to={routes.entheogenic} icon={<Icon.Comet />} sandIcon={Icon.Comet.source} primary="Entheogenic Guide" secondary="Sacred plant medicine protocols" />
+        <InfoTile.Celestial to={routes.entheogens} icon={<Icon.Comet />} sandIcon={Icon.Comet.source} primary="Entheogenic Guide" secondary="Sacred plant medicine protocols" />
       </DashboardSection>
 
       {/* Botanical */}
