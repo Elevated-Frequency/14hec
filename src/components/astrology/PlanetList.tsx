@@ -90,7 +90,7 @@ export default function PlanetList() {
 
 type PlanetFullDetail = PlanetData & { plants?: Plant[] }
 
-export function PlanetDetailView() {
+export function PlanetDetail() {
   const { slug: planetSlug } = useParams<{ slug: string }>()
   const { resource, retry } = useResource(async () => {
     const planets = await api.getPlanets()

@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '@/test/render'
 import { api } from '@/data/api'
 import type { Plant, PlanetData } from '@/types'
-import PlanetList, { PlanetDetailView } from './PlanetList'
+import PlanetList, { PlanetDetail } from './PlanetList'
 
 // Mercury exercises the whole detail pane: symbol header, associated
 // signs, both fact tiles, a description, and associated plants.
@@ -28,12 +28,12 @@ async function loadPlanet(slugName: string): Promise<PlanetData & { plants?: Pla
 }
 
 // Mirrors the nested route structure from App.tsx: PlanetList owns
-// /astrology/planets and renders PlanetDetailView through its outlet.
+// /astrology/planets and renders PlanetDetail through its outlet.
 function renderPlanets(initialEntry: string) {
   return renderWithRouter(
     <Routes>
       <Route path="/astrology/planets" element={<PlanetList />}>
-        <Route path=":slug" element={<PlanetDetailView />} />
+        <Route path=":slug" element={<PlanetDetail />} />
       </Route>
       <Route path="/plants/:id" element={<PlantStub />} />
     </Routes>,
@@ -41,7 +41,7 @@ function renderPlanets(initialEntry: string) {
   )
 }
 
-describe('PlanetDetailView', () => {
+describe('PlanetDetail', () => {
   it('renders the planet name as the pane heading with its symbol and signs', async () => {
     const planet = await loadPlanet(PLANET_SLUG)
     renderPlanets(`/astrology/planets/${PLANET_SLUG}`)
@@ -99,7 +99,7 @@ describe('PlanetDetailView', () => {
   })
 })
 
-describe('PlanetDetailView — planet not found', () => {
+describe('PlanetDetail — planet not found', () => {
   it('shows a not-found message for an unknown slug', async () => {
     renderPlanets('/astrology/planets/vulcan')
 
