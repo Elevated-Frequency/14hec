@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { renderWithRouter } from '@/test/render'
-import AilmentNavigator from './AilmentNavigator'
+import AilmentList from './AilmentList'
 
 function LocationProbe() {
   const location = useLocation()
@@ -17,7 +17,7 @@ function setup(initialEntries: string[] = ['/ailments']) {
     <>
       <LocationProbe />
       <Routes>
-        <Route path="/ailments" element={<AilmentNavigator />} />
+        <Route path="/ailments" element={<AilmentList />} />
         <Route path="/ailments/:id" element={<div>Ailment detail</div>} />
       </Routes>
     </>,
@@ -29,7 +29,7 @@ function probe() {
   return screen.getByTestId('location-probe').textContent ?? ''
 }
 
-describe('AilmentNavigator — canonical catalog of ailments grouped by body system', () => {
+describe('AilmentList — canonical catalog of ailments grouped by body system', () => {
   it('renders an h1 title and a status region announcing the total on first paint', async () => {
     setup()
     expect(await screen.findByRole('heading', { level: 1, name: /ailments/i })).toBeInTheDocument()

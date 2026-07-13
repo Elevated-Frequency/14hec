@@ -4,7 +4,7 @@ import Layout from './components/layout/Layout'
 import Dashboard from './components/Dashboard'
 import PlantList from './components/plants/PlantList'
 import PlantDetail from './components/plants/PlantDetail'
-import AilmentNavigator from './components/ailments/AilmentNavigator'
+import AilmentList from './components/ailments/AilmentList'
 import AilmentDetail from './components/ailments/AilmentDetail'
 import AstrologyShell from './components/astrology/AstrologyShell'
 import SignsView, { SignDetailView } from './components/astrology/SignsView'
@@ -73,7 +73,7 @@ export default function App() {
           </Route>
 
           <Route path="/ailments">
-            <Route index element={<AilmentNavigator />} />
+            <Route index element={<AilmentList />} />
             <Route path=":id" element={<AilmentDetail />} />
           </Route>
 
