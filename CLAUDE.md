@@ -43,7 +43,7 @@ src/
     journal-store.ts        # Journal entries in localStorage
     seed/                   # JSON data files (SOURCE OF TRUTH for plant data)
       plants.json           # 207 plants with parts, associations, compounds (1.3MB)
-      ailments.json         # 75 ailments (physical/emotional/spiritual)
+      ailments.json         # 135 ailments (physical/emotional/spiritual)
       body-systems.json     # 25 body systems with ailment + plant mappings
       plant-teachings.json  # 30 teachings + 93 journal prompts
       compounds.json        # 91 chemical compounds
@@ -314,7 +314,7 @@ merge conflicts are likely. Coordinate via the workstreams doc in Google Drive.
 - Personal Claude settings
 
 ## Current Data Counts
-- 207 plants, 75 ailments, 91 compounds
+- 207 plants, 135 ailments, 91 compounds
 - 25 body systems, 219 body-ailment mappings
 - 30 plant teachings, 35 presence energetics, 105 journal prompts
 - 806 contraindications, 797 plant-ailment associations
