@@ -284,9 +284,15 @@ export default function NatalInput() {
                 const config = ROLE_CONFIG[role]
                 return (
                   <div key={key}>
-                    <Type.SectionLabel as="label" className={`block mb-1.5 ${config.color}`}>
-                      <span className="mr-1">{config.icon}</span>
-                      {config.label}
+                    {/* The tint lives on an inner span so SectionLabel's
+                        baked earth-300 can't contest it by stylesheet order. */}
+                    <Type.SectionLabel as="label" className="block mb-1.5">
+                      <span className={config.color}>
+                        <span className="mr-1" aria-hidden="true">
+                          {config.icon}
+                        </span>
+                        {config.label}
+                      </span>
                     </Type.SectionLabel>
                     <Select
                       fullWidth

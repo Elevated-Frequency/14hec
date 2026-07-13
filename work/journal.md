@@ -14,6 +14,7 @@
 
 ## Log
 
+- 2026-07-12:18:14:21 — DSGN-002 — done: gold tone restored to three-stop sacred wash + glow + orb; sun/moon/rising tones adopted by natal results; form label tints freed from stylesheet-order conflict
 - 2026-07-12:17:58:18 — DSGN-002 — started
 - 2026-07-12:17:56:39 — DSGN-002 — defined: restore subject-tinted section gradients in detail layouts
 - 2026-07-12:17:36:18 — ARCH-002 — done: route tree nested per feature; PageLayout owns page chrome; PageGutter + ScrollToTop removed; 19-route smoke test guards URLs

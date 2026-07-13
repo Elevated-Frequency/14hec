@@ -1,7 +1,7 @@
 ---
 id: DSGN-002
 type: design
-status: open
+status: resolved
 created: 2026-07-12
 ---
 
@@ -46,3 +46,5 @@ Advisory: this looks like the tone-surface vocabulary in DetailSection needing r
 - Plan: (1) add a `glass-gold` boxShadow token to tailwind.config.cjs carrying the old teachings glow stack (inset amber highlight + amber ambient glow + depth — raw rgba lives in the config, where tokens are defined, like the existing glow-* shadows); (2) enrich DetailSection's gold tone surface to the three-stop 135° wash (gold-500 upper-left → earth-950 at 40% → purple-500 edge) with the glow shadow and the blurred warm orb as an `after:` pseudo-element — pure Tailwind, no inline styles; (3) add sun/moon/rising tones — celestial glass + role-tinted wash (amber/blue/rose over earth-950), icons tinted to the exact classes NatalInput's form headings use (text-amber-400 / text-blue-300 / text-rose-300); (4) NatalChartResults maps role → tone via the dynamic `tone` prop (charter #3's genuinely-dynamic exception); (5) catalog demos for the enriched gold and the three natal tones.
 - Drift guard: DetailSection unit tests pin the natal icon tints to the same literal classes NatalInput's ROLE_CONFIG uses, with comments pointing both ways.
 - Tests: extend DetailSection.test.tsx (gold wash + glow classes; sun/moon/rising surfaces and icon tints); extend NatalInput.test.tsx (role section carries its role-tinted surface). Existing NatalInput characterization (headings, facts, links, synthesis) must stay green.
+- RESOLVED (a2fde9c): gold tone restored to the three-stop sacred wash + `shadow-glass-gold` glow + `after:` orb; sun/moon/rising tones added and adopted by NatalChartResults via the dynamic tone prop; catalog demos added. 530/530 tests green; production build passes; compiled CSS verified to carry the exact old stop values (rgb(16 15 12 / .88) at 40%, amber/purple edges) and utility-layer ordering confirmed to beat `.card`'s box-shadow. JournalView's Gold section inherits the sacred wash — consistent with the gold=teachings/journal/sacred domain language. Rendered-gradient verification in a real browser remains for the human (no browser driver in this environment), per the ticket's own note.
+- AMENDED per reporter: the natal form labels themselves had also lost their role tints — Type.SectionLabel bakes text-earth-300 (the dim register is the variant's meaning), so the tint on the same element won or lost by stylesheet order: in compiled CSS earth-300 beat amber-400 and blue-300 but lost to rose-300, leaving only the Rising label colored. Fixed structurally — the tint now sits on an inner span where no baked color competes — with a test pinning all three tints clear of the dim register.

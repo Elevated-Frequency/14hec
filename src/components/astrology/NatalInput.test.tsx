@@ -74,6 +74,29 @@ describe('NatalInput — before generating', () => {
 })
 
 describe('NatalInput — manual placements', () => {
+  it('tints each placement label with its role color, clear of the dim label register', async () => {
+    const user = userEvent.setup()
+    renderNatal()
+
+    await user.click(screen.getByRole('radio', { name: 'Manual' }))
+
+    const tints: [string, string][] = [
+      ['Sun Sign (Vitality)', 'text-amber-400'],
+      ['Moon Sign (Emotions)', 'text-blue-300'],
+      ['Rising Sign (Body)', 'text-rose-300'],
+    ]
+    for (const [label, tint] of tints) {
+      // The tint must sit on the element that directly wraps the label
+      // text, with no competing text color on the same element — a tint
+      // sharing an element with SectionLabel's baked earth-300 loses or
+      // wins by stylesheet order, not by intent.
+      const labelText = screen.getByText(label)
+      expect(labelText.className).toContain(tint)
+      expect(labelText.className).not.toContain('text-earth')
+    }
+  })
+
+
   it('renders a role card for the chosen Sun sign', async () => {
     const user = userEvent.setup()
     const sign = await loadSign()
