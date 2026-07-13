@@ -14,7 +14,7 @@ import GlassPanelHeader from '@/components/design-system/components/headers/Glas
 import PageLayout from '@/components/design-system/layouts/PageLayout'
 import { useResource } from '@/components/design-system/hooks/useResource'
 
-type ViewMode = 'detail' | 'new' | 'edit'
+type CollectionMode = 'view' | 'new' | 'edit'
 
 const COLOR_OPTIONS = [
   { value: 'botanical', label: 'Botanical', bg: 'rgba(74, 222, 128, 0.1)', border: 'rgba(74, 222, 128, 0.15)', text: 'text-botanical-400' },
@@ -36,12 +36,12 @@ export default function CollectionDetail() {
   const { pathname } = useLocation()
 
   const id = idParam ? Number(idParam) : null
-  const viewMode: ViewMode =
+  const collectionMode: CollectionMode =
     pathname === '/collections/new'
       ? 'new'
       : pathname.endsWith('/edit') && id !== null
         ? 'edit'
-        : 'detail'
+        : 'view'
 
   const { resource, retry } = useResource(
     () => (id === null ? Promise.resolve(null) : api.getCollectionById(id)),
@@ -69,19 +69,19 @@ export default function CollectionDetail() {
 
   // Clear the form when arriving at /collections/new
   useEffect(() => {
-    if (viewMode === 'new') resetForm()
-  }, [viewMode])
+    if (collectionMode === 'new') resetForm()
+  }, [collectionMode])
 
   // Populate the edit form once detail loads
   useEffect(() => {
-    if (viewMode === 'edit' && detail && editingId !== detail.id) {
+    if (collectionMode === 'edit' && detail && editingId !== detail.id) {
       setEditingId(detail.id)
       setFormName(detail.name)
       setFormDescription(detail.description || '')
       setFormIcon(detail.icon || '☘')
       setFormColor(detail.color || 'botanical')
     }
-  }, [viewMode, detail, editingId])
+  }, [collectionMode, detail, editingId])
 
   async function saveCollection() {
     if (!formName.trim()) return
@@ -94,7 +94,7 @@ export default function CollectionDetail() {
         color: formColor
       }
 
-      if (viewMode === 'edit' && editingId) {
+      if (collectionMode === 'edit' && editingId) {
         await api.updateCollection(editingId, data)
         resetForm()
         navigate(`/collections/${editingId}`)
@@ -247,7 +247,7 @@ export default function CollectionDetail() {
 
   // ── Render: New/Edit Form ──────────────────────────
   function renderForm() {
-    const isEdit = viewMode === 'edit'
+    const isEdit = collectionMode === 'edit'
     const cancel = () => {
       resetForm()
       if (isEdit && id !== null) {
@@ -379,8 +379,8 @@ export default function CollectionDetail() {
   // ── Main Render ──────────────────────────────────────
   return (
     <PageLayout width="5xl" className="animate-fade-in">
-      {viewMode === 'detail' && renderDetail()}
-      {(viewMode === 'new' || viewMode === 'edit') && renderForm()}
+      {collectionMode === 'view' && renderDetail()}
+      {(collectionMode === 'new' || collectionMode === 'edit') && renderForm()}
     </PageLayout>
   )
 }
