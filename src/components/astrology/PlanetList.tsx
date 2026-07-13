@@ -14,12 +14,8 @@ import { RoutedListDetailLayout } from '@/components/design-system/layouts/ListD
 import PlanetFlatListRow from '@/components/design-system/components/PlanetFlatListRow'
 import ListDetailEmpty from '@/components/design-system/components/ListDetailEmpty'
 import { allPlanets, type PlanetVisual } from '@/components/design-system/components/planet/planetConfig'
-import {
-  SIDEBAR_WIDTH_CLASS,
-  TOP_INSET_CLASS,
-  AssociatedPlants,
-  toSlug,
-} from './AssociatedPlants'
+import { AssociatedPlants } from './AssociatedPlants'
+import { SIDEBAR_WIDTH_CLASS, TOP_INSET_CLASS, toSlug } from './astrology-layout'
 
 // Planet name → PlanetVisual config. Visual configs live alongside the
 // tile, so list rendering reads them directly without going through the
