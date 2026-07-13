@@ -30,7 +30,7 @@ export function computeSunTimes(date: Date, latitude: number, longitude: number)
   return { kind: 'normal', sunrise, sunset: setResult.date }
 }
 
-export function getNextSunrise(date: Date, latitude: number, longitude: number): Date | null {
+export function computeNextSunrise(date: Date, latitude: number, longitude: number): Date | null {
   const observer = new Observer(latitude, longitude, 0)
   const result = SearchRiseSet(Body.Sun, observer, +1, MakeTime(date), 2)
   return result ? result.date : null

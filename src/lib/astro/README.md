@@ -95,7 +95,7 @@ getPlanetaryTiming(now: Date, latitude: number, longitude: number)
 // Individual layers for fine-grained use
 getDayRuler(date: Date) → string
 computeSunTimes(date: Date, lat: number, lon: number) → SunTimesResult
-getNextSunrise(date: Date, lat: number, lon: number) → Date | null
+computeNextSunrise(date: Date, lat: number, lon: number) → Date | null
 computePlanetaryHours(sunrise: Date, sunset: Date, nextSunrise: Date, dayOfWeek: number)
   → PlanetaryHour[]
 findCurrentHour(now: Date, hours: PlanetaryHour[]) → PlanetaryHour | null
